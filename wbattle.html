@@ -1,0 +1,1551 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>1200 Word Battle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Layout: settings drawer, prompt stage (speaker + prompt + controls), then 2–4 team boards in an auto-fit grid. Single bright classroom theme by choice. */
+:root{
+  color-scheme: light;
+  --bg:#f2f6ec; --ink:#1f2b24; --muted:#5b6a60; --card:#ffffff; --line:#d7e2cf;
+  --accent:#2f8f5b; --accent-soft:#e1f1e7; --hl:#d6342b;
+  --tA:#e8641b; --tA-soft:#fde8da; --tB:#2a7bd4; --tB-soft:#deebfb;
+  --tC:#8a3fc4; --tC-soft:#efe3fa; --tD:#a87f00; --tD-soft:#faf0cc;
+  --gold:#f2b705; --good:#1e9a5a; --bad:#c9303f;
+  --display:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","Baloo 2",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px}
+.wrap{max-width:1400px;margin:0 auto;padding-inline:16px;padding-block:14px 28px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand h1{margin:0;font-family:var(--display);font-size:1.7rem;font-weight:800;line-height:1}
+.brand h1 b{color:var(--accent)}
+.brand small{display:block;color:var(--muted);font-size:.85rem;font-weight:500;margin-top:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.95rem}
+.btn.primary{background:var(--ink);color:var(--card)}
+.btn.small{padding:5px 12px;font-size:.85rem}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:6px 12px;font-weight:700;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+details.settings{background:var(--card);border:2px solid var(--line);border-radius:16px}
+details.settings summary{cursor:pointer;padding:10px 16px;font-weight:800;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+details.settings summary span{color:var(--muted);font-weight:500}
+.set-body{padding:4px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 20px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.field>.lab{font-weight:800;font-size:.9rem;color:var(--muted)}
+.letters{display:flex;flex-wrap:wrap;gap:4px}
+.letters button{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-family:var(--display);font-weight:800}
+.letters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:.9rem;resize:vertical;background:var(--card);color:var(--ink)}
+.hint{font-size:.8rem;color:var(--muted);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.stage{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:14px 24px;align-items:center}
+.speaker{width:128px;height:128px;border-radius:50%;border:0;background:var(--accent);color:var(--card);font-size:3.4rem;line-height:1;box-shadow:0 6px 0 #1f6b42}
+.speaker:active{transform:translateY(3px);box-shadow:0 3px 0 #1f6b42}
+.lines{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kind{font-family:var(--display);font-weight:800;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prompt{font-family:var(--display);font-weight:800;font-size:clamp(1.4rem,3vw,2.3rem);line-height:1.15;margin:0}
+.prompt small{display:block;font-family:var(--body);font-size:1rem;font-weight:500;color:var(--muted);margin-top:2px}
+.clue{font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.6rem);letter-spacing:.12em;line-height:1.1;overflow-wrap:anywhere}
+.clue .gap{color:var(--hl);border-bottom:4px solid var(--hl);padding:0 .05em}
+.zhhint{font-size:1.15rem;font-weight:700;color:var(--accent)}
+.ans{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ans .lbl{font-size:.85rem;font-weight:700;color:var(--muted);background:var(--bg);border-radius:6px;padding:2px 10px}
+.ans .v{font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,3.2vw,2.5rem);line-height:1.1}
+.ans .v small{font-family:var(--body);font-size:1.1rem;font-weight:700;color:var(--muted);margin-left:8px}
+.ans-hidden .ans .v{filter:blur(14px);user-select:none}
+.side{display:flex;flex-direction:column;gap:8px}
+.round{font-family:var(--display);font-weight:800;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+
+.arena{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.team{border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;border:3px solid transparent;background:var(--soft);transition:border-color .2s;min-width:0}
+.team.won{border-color:var(--c)}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tname{font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1;color:var(--c)}
+.status{font-weight:700;font-size:.95rem;min-height:1.4em}
+.score{display:flex;align-items:center;gap:8px}
+.num{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--c)}
+.mini{width:32px;height:32px;border-radius:50%;border:2px solid var(--c);color:var(--c);background:var(--card);font-weight:800;font-size:1.05rem;line-height:1}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 6px;font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,2vw,1.5rem);line-height:1.15;color:var(--ink);overflow-wrap:anywhere;transition:transform .12s,border-color .12s,opacity .2s}
+.opt.zh{font-family:var(--body);font-weight:700;font-size:clamp(1rem,1.7vw,1.25rem)}
+.opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right,.slots.right{border-color:var(--good);background:#e4f6ec}
+.opt.wrong,.slots.wrong{border-color:var(--bad);background:#fde6e8}
+.locked .opt:not(.right):not(.wrong){opacity:.45}
+.slots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 6px;min-height:58px}
+.slot{width:clamp(24px,3.4vw,34px);height:clamp(34px,4.4vw,44px);border-bottom:3px solid var(--muted);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:clamp(1.2rem,2.4vw,1.7rem)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tile{width:clamp(34px,4vw,44px);height:clamp(38px,4.4vw,48px);border-radius:10px;border:2px solid var(--c);background:var(--card);font-family:var(--display);font-weight:800;font-size:clamp(1.15rem,2.2vw,1.5rem);color:var(--ink)}
+.tile:disabled{opacity:.25;cursor:default}
+.spellbar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.fix{font-size:.9rem;color:var(--muted);text-align:center;margin:0}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.foot{color:var(--muted);font-size:.85rem;text-align:center;margin:0}
+
+@media (max-width:820px){.stage{grid-template-columns:auto 1fr}.side{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+@media (max-width:480px){.stage{grid-template-columns:1fr}.speaker{margin:0 auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div class="brand"><h1><b>1200</b> Word Battle</h1><small>國小英語基本字 · 拼讀與聽力分組競賽</small></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="題型" id="modeSeg">
+        <button data-mode="mix" aria-pressed="true">混合</button>
+        <button data-mode="listen" aria-pressed="false">聽音選字</button>
+        <button data-mode="spell" aria-pressed="false">聽音拼字</button>
+        <button data-mode="missing" aria-pressed="false">補字母</button>
+        <button data-mode="meaning" aria-pressed="false">聽英選中</button>
+      </div>
+      <button class="btn" id="resetBtn">分數歸零</button>
+    </div>
+  </header>
+
+  <details class="settings" id="settings">
+    <summary>題目設定 <span id="poolInfo"></span></summary>
+    <div class="set-body">
+      <div class="field">
+        <span class="lab">隊伍數</span>
+        <div class="seg" id="teamSeg"><button data-n="2" aria-pressed="true">2 隊</button><button data-n="3" aria-pressed="false">3 隊</button><button data-n="4" aria-pressed="false">4 隊</button></div>
+        <span class="lab">單字長度</span>
+        <div class="seg" id="lenSeg"><button data-len="all" aria-pressed="true">全部</button><button data-len="s" aria-pressed="false">短 2–4</button><button data-len="m" aria-pressed="false">中 5–6</button><button data-len="l" aria-pressed="false">長 7+</button></div>
+        <span class="lab">語速</span>
+        <div class="seg" id="rateSeg"><button data-rate=".6" aria-pressed="false">慢</button><button data-rate=".8" aria-pressed="true">正常</button><button data-rate="1" aria-pressed="false">快</button></div>
+        <span class="lab">中文提示（聽音選字、拼字、補字母）</span>
+        <div class="seg" id="zhSeg"><button data-zh="1" aria-pressed="true">顯示</button><button data-zh="0" aria-pressed="false">隱藏</button></div>
+      </div>
+      <div class="field">
+        <span class="lab">字首範圍（可複選）</span>
+        <div class="letters" id="letters"></div>
+        <div class="row"><button class="btn small" id="allLetters">全選</button><button class="btn small" id="noLetters">全不選</button></div>
+        <p class="hint">例如本週只複習 A–C，就只選 A、B、C。</p>
+      </div>
+      <div class="field">
+        <label for="custom">自訂字表（每行一字，可加中文）</label>
+        <textarea id="custom" placeholder="apple 蘋果&#10;banana 香蕉&#10;library 圖書館"></textarea>
+        <div class="row"><button class="btn small primary" id="useCustom">使用自訂字表</button><button class="btn small" id="useBuiltin">改回內建 1200 字</button></div>
+        <p class="hint" id="customMsg">格式：英文和中文之間用空白、逗號或 | 隔開。沒有中文的字不會出現在「聽英選中」。</p>
+      </div>
+    </div>
+  </details>
+
+  <section class="stage ans-hidden" id="stage">
+    <button class="speaker" id="bigSpeak" aria-label="再聽一次">🔊</button>
+    <div class="lines">
+      <div class="kind" id="kind"></div>
+      <div id="promptBox"></div>
+      <div class="ans"><span class="lbl">答案</span><span class="v" id="ans"></span></div>
+    </div>
+    <div class="side">
+      <div class="round" id="round">Round 1</div>
+      <button class="btn" id="revealBtn">顯示答案</button>
+      <button class="btn primary" id="nextBtn">下一題 ▶</button>
+    </div>
+  </section>
+
+  <section class="arena" id="arena"></section>
+  <p class="foot">計分：最快答對 +2，其他答對的隊伍 +1。每隊每題只有一次作答機會，全部隊伍作答完會自動顯示答案。</p>
+</div>
+
+<style>
+/* question-code mode (offline tablets) — fixed colours so it reads on every game's theme */
+.cm-code{display:flex;flex-direction:column;align-items:center;gap:2px;background:#1f2622;color:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:.85rem;text-align:center}
+.cm-code b{font-family:"Baloo 2",system-ui,sans-serif;font-size:2.2rem;letter-spacing:.18em;color:#f2b705;line-height:1}
+.cm-code small{font-weight:600;color:#cfd8d2;font-size:.7rem}
+.cm-qrbtn{border:2px solid #1f2622;background:#f2b705;color:#1f2622;border-radius:999px;padding:8px 14px;font-weight:800;font:inherit;font-weight:800;cursor:pointer}
+.cm-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.cm-pop .box{background:#fff;color:#1f2622;border-radius:18px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.cm-pop #cmQRbox{width:220px;height:220px;display:grid;place-items:center}
+.cm-pop #cmQRbox svg{width:100%;height:100%}
+.cm-pop code{font-size:.75rem;word-break:break-all;color:#555}
+.cm-pop p{margin:0;font-size:.9rem}
+.cm-bar{display:none;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#1f2622;color:#fff;border-radius:16px;padding:12px;font-weight:800;font-size:1.1rem}
+.cm-bar select,.cm-bar input{font:inherit;font-weight:800;border-radius:10px;border:0;padding:6px 10px;color:#1f2622;background:#fff}
+.cm-bar input{width:6.5ch;font-size:1.8rem;letter-spacing:.2em;text-align:center}
+.cm-bar button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;background:#f2b705;color:#1f2622;cursor:pointer}
+.cm-bar .cm-msg{width:100%;text-align:center;font-size:.9rem;color:#ffd2d2;min-height:1.2em}
+body.cm-tablet .cm-bar{display:flex}
+body.cm-tablet .tools,body.cm-tablet #nextBtn,body.cm-tablet #revealBtn,body.cm-tablet #round,body.cm-tablet .score,body.cm-tablet .foot,body.cm-tablet details.settings,body.cm-tablet .chart,body.cm-tablet .cm-code{display:none!important}
+body.cm-tablet .team:not(.cm-mine){display:none!important}
+body.cm-tablet .arena{grid-template-columns:1fr!important}
+body.cm-wait .stage,body.cm-wait .arena{display:none!important}
+.cm-verdict{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));border-radius:18px;padding:16px;text-align:center;color:#fff;font-weight:800;font-size:1.8rem;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cm-verdict.ok{background:#1e9a5a}.cm-verdict.no{background:#c9303f}
+.cm-verdict small{display:block;font-size:1rem;font-weight:600}
+.cm-verdict button{margin-top:8px;font:inherit;font-size:1rem;font-weight:800;border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#1f2622;cursor:pointer}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="online.js"></script>
+<script>
+const DATA = `able=能夠的
+about=關於；大約
+above=在…上方
+abroad=在國外
+accept=接受
+accident=意外
+across=橫越
+act=行動；表演
+action=動作
+active=活躍的
+activity=活動
+actor=男演員
+actress=女演員
+add=加
+address=地址
+adult=成人
+afraid=害怕的
+after=在…之後
+afternoon=下午
+again=再一次
+against=反對；靠著
+age=年齡
+ago=以前
+agree=同意
+air=空氣
+airplane=飛機
+airport=機場
+all=全部
+almost=幾乎
+along=沿著
+already=已經
+also=也
+always=總是
+am=是
+America=美國
+American=美國人；美國的
+and=和
+angry=生氣的
+animal=動物
+another=另一個
+answer=回答；答案
+ant=螞蟻
+any=任何
+anyone=任何人
+anything=任何事
+apartment=公寓
+appear=出現
+apple=蘋果
+April=四月
+are=是
+arm=手臂
+around=在…周圍
+arrive=到達
+art=美術；藝術
+as=作為；如同
+ask=問
+at=在
+August=八月
+aunt=阿姨；姑姑
+autumn=秋天
+away=離開；遠離
+baby=嬰兒
+back=背部；回來
+bad=壞的
+bag=袋子
+bake=烘烤
+bakery=麵包店
+ball=球
+banana=香蕉
+band=樂團
+bank=銀行
+baseball=棒球
+basket=籃子
+basketball=籃球
+bat=球棒；蝙蝠
+bath=洗澡
+bathroom=浴室
+be=是
+beach=海灘
+bear=熊
+beautiful=美麗的
+because=因為
+become=變成
+bed=床
+bedroom=臥室
+bee=蜜蜂
+beef=牛肉
+before=在…之前
+begin=開始
+behind=在…後面
+believe=相信
+bell=鈴；鐘
+below=在…下方
+beside=在…旁邊
+between=在…之間
+bicycle=腳踏車
+big=大的
+bike=腳踏車
+bird=鳥
+birthday=生日
+bite=咬
+black=黑色
+blackboard=黑板
+blind=瞎的
+block=街區；積木
+blow=吹
+blue=藍色
+boat=船
+body=身體
+book=書
+bookstore=書店
+bored=感到無聊的
+boring=無聊的
+born=出生
+borrow=借入
+boss=老闆
+both=兩者都
+bottle=瓶子
+bottom=底部
+bowl=碗
+box=盒子
+boy=男孩
+brave=勇敢的
+bread=麵包
+break=打破；休息
+breakfast=早餐
+bridge=橋
+bright=明亮的
+bring=帶來
+brother=兄弟
+brown=棕色
+brush=刷子；刷
+bug=小蟲
+build=建造
+burn=燃燒
+bus=公車
+business=生意
+busy=忙碌的
+but=但是
+butter=奶油
+butterfly=蝴蝶
+buy=買
+by=藉由；在…旁
+cake=蛋糕
+call=打電話；叫
+camera=相機
+camp=露營
+can=能；罐頭
+candle=蠟燭
+candy=糖果
+cap=帽子
+car=汽車
+card=卡片
+care=關心
+careful=小心的
+carry=攜帶
+case=情況；盒子
+cat=貓
+catch=抓住
+cause=原因；造成
+celebrate=慶祝
+cellphone=手機
+cent=分（錢）
+center=中心
+chair=椅子
+chalk=粉筆
+chance=機會
+change=改變；零錢
+cheap=便宜的
+check=檢查
+cheese=起司
+chicken=雞；雞肉
+child=小孩
+children=小孩們
+China=中國
+Chinese=中文
+chocolate=巧克力
+choose=選擇
+chopsticks=筷子
+Christmas=聖誕節
+church=教堂
+circle=圓圈
+city=城市
+class=班級；課
+classmate=同學
+classroom=教室
+clean=乾淨的；打掃
+clear=清楚的
+clerk=店員
+clever=聰明的
+climb=爬
+clock=時鐘
+close=關；接近的
+clothes=衣服
+cloudy=多雲的
+club=社團
+coat=外套
+coffee=咖啡
+cold=冷的；感冒
+collect=收集
+color=顏色
+come=來
+comfortable=舒服的
+common=常見的
+computer=電腦
+convenient=方便的
+cook=煮；廚師
+cookie=餅乾
+cool=涼爽的；酷的
+copy=影印；抄寫
+corner=角落
+correct=正確的
+cost=花費
+couch=沙發
+count=數數
+country=國家；鄉下
+course=課程
+cousin=堂表兄弟姊妹
+cover=覆蓋；封面
+cow=母牛
+crayon=蠟筆
+crazy=瘋狂的
+cross=穿越
+cry=哭
+culture=文化
+cup=杯子
+cut=切
+cute=可愛的
+dance=跳舞
+danger=危險
+dangerous=危險的
+dark=黑暗的
+date=日期
+daughter=女兒
+day=天
+dead=死的
+dear=親愛的
+December=十二月
+decide=決定
+delicious=美味的
+dentist=牙醫
+desk=書桌
+dictionary=字典
+die=死
+different=不同的
+difficult=困難的
+dinner=晚餐
+dirty=髒的
+dish=盤子；菜餚
+do=做
+doctor=醫生
+dog=狗
+doll=洋娃娃
+dollar=元
+door=門
+down=向下
+dozen=一打
+draw=畫
+dream=夢
+dress=洋裝
+drink=喝
+drive=開車
+driver=司機
+drop=掉落
+dry=乾的
+duck=鴨子
+during=在…期間
+each=每個
+ear=耳朵
+early=早的
+earth=地球
+east=東方
+easy=簡單的
+eat=吃
+egg=蛋
+eight=八
+eighteen=十八
+eighty=八十
+either=任一
+elephant=大象
+eleven=十一
+else=其他的
+email=電子郵件
+end=結束
+English=英文
+enjoy=享受
+enough=足夠的
+enter=進入
+eraser=橡皮擦
+evening=傍晚
+ever=曾經
+every=每一個
+everyone=每個人
+everything=每件事
+exam=考試
+example=例子
+excellent=優秀的
+excited=感到興奮的
+exciting=令人興奮的
+excuse=原諒；藉口
+exercise=運動；練習
+expensive=昂貴的
+eye=眼睛
+face=臉
+fact=事實
+factory=工廠
+fail=失敗
+fall=秋天；掉落
+family=家庭
+famous=有名的
+fan=扇子；粉絲
+far=遠的
+farm=農場
+farmer=農夫
+fast=快的
+fat=胖的
+father=爸爸
+favorite=最喜歡的
+February=二月
+feel=感覺
+festival=節日
+fever=發燒
+few=很少的
+fifteen=十五
+fifty=五十
+fight=打架
+fill=裝滿
+finally=最後
+find=找到
+fine=好的
+finger=手指
+finish=完成
+fire=火
+first=第一
+fish=魚
+fisherman=漁夫
+five=五
+floor=地板；樓層
+flower=花
+fly=飛；蒼蠅
+follow=跟隨
+food=食物
+foot=腳
+for=為了
+foreign=外國的
+forget=忘記
+fork=叉子
+forty=四十
+four=四
+fourteen=十四
+free=自由的；免費的
+fresh=新鮮的
+Friday=星期五
+friend=朋友
+friendly=友善的
+frog=青蛙
+from=從；來自
+front=前面
+fruit=水果
+full=飽的；滿的
+fun=樂趣
+funny=好笑的
+future=未來
+game=遊戲；比賽
+garden=花園
+gas=瓦斯；汽油
+get=得到
+ghost=鬼
+gift=禮物
+girl=女孩
+give=給
+glad=高興的
+glass=玻璃；玻璃杯
+glasses=眼鏡
+glove=手套
+glue=膠水
+go=去
+goal=目標
+good=好的
+goodbye=再見
+grade=年級；成績
+grandfather=祖父
+grandmother=祖母
+grass=草
+gray=灰色
+great=很棒的
+green=綠色
+ground=地面
+group=團體；組
+grow=成長
+guava=芭樂
+guess=猜
+guitar=吉他
+guy=傢伙
+gym=體育館
+habit=習慣
+hair=頭髮
+half=一半
+hall=大廳
+Halloween=萬聖節
+ham=火腿
+hamburger=漢堡
+hand=手
+handsome=英俊的
+happen=發生
+happy=快樂的
+hard=困難的；努力地
+hardworking=努力的
+hat=帽子
+hate=討厭
+have=有
+he=他
+head=頭
+headache=頭痛
+health=健康
+healthy=健康的
+hear=聽到
+heart=心
+heat=熱
+heavy=重的
+hello=哈囉
+help=幫忙
+helpful=有幫助的
+her=她（的）
+here=這裡
+hers=她的東西
+herself=她自己
+hi=嗨
+hide=躲藏
+high=高的
+hike=健行
+hill=小山
+him=他
+himself=他自己
+his=他的
+history=歷史
+hit=打
+hobby=嗜好
+hold=握著；舉辦
+holiday=假日
+home=家
+homework=回家作業
+honest=誠實的
+hope=希望
+horse=馬
+hospital=醫院
+hot=熱的
+hotel=旅館
+hour=小時
+house=房子
+housewife=家庭主婦
+how=如何
+however=然而
+hundred=百
+hungry=餓的
+hurry=趕快
+hurt=受傷
+husband=丈夫
+ice=冰
+idea=主意
+if=如果
+important=重要的
+in=在…裡面
+inside=在裡面
+interest=興趣
+interested=感興趣的
+interesting=有趣的
+Internet=網路
+into=進入
+invite=邀請
+is=是
+island=島
+it=它
+its=它的
+jacket=夾克
+January=一月
+jeans=牛仔褲
+job=工作
+jog=慢跑
+join=加入
+joke=笑話
+joy=喜悅
+juice=果汁
+July=七月
+jump=跳
+June=六月
+just=只是；剛剛
+keep=保持
+key=鑰匙
+kick=踢
+kid=小孩
+kill=殺
+kind=種類；親切的
+king=國王
+kiss=親吻
+kitchen=廚房
+kite=風箏
+knee=膝蓋
+knife=刀子
+know=知道
+lake=湖
+lamp=燈
+land=陸地
+language=語言
+large=大的
+last=最後的；上一個
+late=晚的；遲到
+later=稍後
+laugh=笑
+lawyer=律師
+lazy=懶惰的
+lead=帶領
+leader=領導者
+learn=學習
+least=最少
+leave=離開
+left=左邊
+leg=腿
+lemon=檸檬
+lend=借出
+less=較少
+lesson=課
+let=讓
+letter=信；字母
+library=圖書館
+lie=說謊；躺
+life=生活；生命
+light=光；輕的
+like=喜歡
+line=線；排隊
+lion=獅子
+lip=嘴唇
+list=清單
+listen=聽
+little=小的；少的
+live=住
+lonely=寂寞的
+long=長的
+look=看
+lose=遺失；輸
+loud=大聲的
+love=愛
+lovely=可愛的
+low=低的
+lucky=幸運的
+lunch=午餐
+machine=機器
+mad=發瘋的；生氣的
+mail=郵件
+mailman=郵差
+make=做
+man=男人
+many=許多
+map=地圖
+March=三月
+mark=記號
+marker=麥克筆
+market=市場
+married=已婚的
+math=數學
+matter=事情；要緊
+May=五月
+maybe=也許
+me=我
+meal=一餐
+mean=意思是
+meat=肉
+medicine=藥
+medium=中等的
+meet=遇見
+meeting=會議
+menu=菜單
+middle=中間
+milk=牛奶
+mind=介意；頭腦
+minute=分鐘
+miss=想念；錯過
+mistake=錯誤
+modern=現代的
+moment=片刻
+Monday=星期一
+money=錢
+monkey=猴子
+month=月
+moon=月亮
+more=更多
+morning=早上
+most=最多
+mother=媽媽
+motorcycle=機車
+mountain=山
+mouse=老鼠
+mouth=嘴巴
+move=移動；搬家
+movie=電影
+much=很多
+museum=博物館
+music=音樂
+must=必須
+my=我的
+myself=我自己
+name=名字
+national=國家的
+near=在…附近
+neck=脖子
+need=需要
+never=從不
+new=新的
+news=新聞
+newspaper=報紙
+next=下一個
+nice=好的
+night=晚上
+nine=九
+nineteen=十九
+ninety=九十
+no=不
+noise=噪音
+noisy=吵鬧的
+noodle=麵條
+noon=中午
+north=北方
+nose=鼻子
+not=不
+note=筆記
+notebook=筆記本
+nothing=沒有東西
+notice=注意
+November=十一月
+now=現在
+number=數字
+nurse=護理師
+October=十月
+of=…的
+off=離開；關掉
+office=辦公室
+officer=警官
+often=常常
+oil=油
+old=老的；舊的
+on=在…上面
+once=一次
+one=一
+only=只有
+open=打開
+or=或者
+orange=柳橙；橘色
+order=點餐；順序
+other=其他的
+our=我們的
+ours=我們的東西
+ourselves=我們自己
+out=外面
+outside=在外面
+over=在…上方；結束
+own=自己的
+page=頁
+paint=油漆；畫
+pair=一雙
+pants=褲子
+papaya=木瓜
+paper=紙
+parent=父母
+park=公園
+part=部分
+party=派對
+pass=通過；傳遞
+past=過去
+pay=付錢
+peach=桃子
+pear=梨子
+pen=原子筆
+pencil=鉛筆
+people=人們
+perhaps=也許
+person=人
+pet=寵物
+piano=鋼琴
+pick=挑選；摘
+picnic=野餐
+picture=圖片；照片
+pie=派
+piece=片；塊
+pig=豬
+pink=粉紅色
+pizza=披薩
+place=地方
+plan=計畫
+planet=行星
+plant=植物；種植
+plate=盤子
+play=玩
+player=選手
+playground=遊樂場；操場
+please=請
+pleasure=榮幸；樂趣
+pocket=口袋
+point=點；指
+police=警察
+polite=有禮貌的
+pool=游泳池
+poor=貧窮的；可憐的
+popcorn=爆米花
+popular=受歡迎的
+pork=豬肉
+possible=可能的
+pound=磅
+practice=練習
+pray=祈禱
+prepare=準備
+present=禮物；現在
+pretty=漂亮的
+price=價格
+prince=王子
+princess=公主
+problem=問題
+program=節目；計畫
+proud=驕傲的
+public=公共的
+pull=拉
+purple=紫色
+push=推
+put=放
+queen=皇后
+question=問題
+quick=快的
+quiet=安靜的
+quiz=小考
+rabbit=兔子
+race=比賽
+radio=收音機
+rain=雨；下雨
+rainbow=彩虹
+rainy=下雨的
+read=讀
+ready=準備好的
+real=真的
+really=真正地
+reason=理由
+red=紅色
+refrigerator=冰箱
+remember=記得
+repeat=重複
+report=報告
+rest=休息
+restaurant=餐廳
+restroom=洗手間
+rice=米飯
+rich=有錢的
+ride=騎
+right=右邊；正確的
+ring=戒指；響
+rise=上升
+river=河
+road=路
+robot=機器人
+rock=岩石
+room=房間
+rope=繩子
+rose=玫瑰
+round=圓的
+row=排；划船
+rule=規則
+ruler=尺
+run=跑
+sad=難過的
+safe=安全的
+sale=拍賣
+salt=鹽
+same=相同的
+sandwich=三明治
+Saturday=星期六
+save=拯救；存錢
+say=說
+scared=害怕的
+school=學校
+science=自然科學
+scooter=機車；滑板車
+screen=螢幕
+sea=海
+season=季節
+seat=座位
+second=第二；秒
+secretary=祕書
+see=看見
+seldom=很少
+sell=賣
+send=寄
+sentence=句子
+September=九月
+serious=嚴重的；認真的
+seven=七
+seventeen=十七
+seventy=七十
+several=幾個
+shape=形狀
+share=分享
+shark=鯊魚
+sharp=尖銳的
+she=她
+sheep=綿羊
+ship=船
+shirt=襯衫
+shoe=鞋子
+shop=商店
+short=短的；矮的
+shorts=短褲
+should=應該
+shoulder=肩膀
+shout=大叫
+show=表演；展示
+shy=害羞的
+sick=生病的
+side=邊
+sidewalk=人行道
+sing=唱歌
+singer=歌手
+sir=先生
+sister=姊妹
+sit=坐
+six=六
+sixteen=十六
+sixty=六十
+size=尺寸
+skirt=裙子
+sky=天空
+sleep=睡覺
+slow=慢的
+small=小的
+smart=聰明的
+smell=聞
+smile=微笑
+smoke=煙；抽菸
+snack=點心
+snake=蛇
+snow=雪
+so=所以
+soccer=足球
+socks=襪子
+sofa=沙發
+some=一些
+someone=某人
+something=某事
+sometimes=有時候
+son=兒子
+song=歌
+sorry=抱歉的
+sound=聲音
+soup=湯
+south=南方
+space=太空；空間
+speak=說
+special=特別的
+spell=拼字
+spend=花費
+spoon=湯匙
+sport=運動
+spring=春天
+square=正方形；廣場
+stair=樓梯
+stamp=郵票
+stand=站
+star=星星
+start=開始
+station=車站
+stay=停留
+still=仍然
+stomach=胃
+stop=停止
+store=商店
+story=故事
+strange=奇怪的
+stranger=陌生人
+strawberry=草莓
+street=街道
+string=細繩
+strong=強壯的
+student=學生
+study=讀書
+stupid=笨的
+subject=科目
+success=成功
+sugar=糖
+summer=夏天
+sun=太陽
+Sunday=星期日
+sunny=晴朗的
+supermarket=超市
+sure=確定的
+surprise=驚喜
+sweater=毛衣
+sweet=甜的
+swim=游泳
+swing=鞦韆；搖擺
+table=桌子
+tail=尾巴
+Taiwan=臺灣
+take=拿；搭乘
+talk=談話
+tall=高的
+tape=膠帶
+taste=嚐；味道
+taxi=計程車
+tea=茶
+teach=教
+teacher=老師
+team=隊伍
+teenager=青少年
+telephone=電話
+television=電視
+tell=告訴
+temple=寺廟
+ten=十
+tennis=網球
+terrible=可怕的
+test=測驗
+than=比
+thank=感謝
+that=那個
+the=這；那
+their=他們的
+them=他們
+then=然後
+there=那裡
+these=這些
+they=他們
+thin=瘦的
+thing=東西
+think=想
+third=第三
+thirsty=口渴的
+thirteen=十三
+thirty=三十
+this=這個
+those=那些
+thousand=千
+three=三
+throat=喉嚨
+through=穿過
+throw=丟
+Thursday=星期四
+ticket=票
+tidy=整齊的
+tiger=老虎
+time=時間
+tired=累的
+to=到
+toast=吐司
+today=今天
+toe=腳趾
+together=一起
+toilet=馬桶
+tomato=番茄
+tomorrow=明天
+tonight=今晚
+too=也；太
+tool=工具
+tooth=牙齒
+top=頂端
+topic=主題
+touch=觸摸
+towel=毛巾
+town=城鎮
+toy=玩具
+traffic=交通
+train=火車
+trash=垃圾
+treat=對待；請客
+tree=樹
+trip=旅行
+trouble=麻煩
+truck=卡車
+true=真的
+try=嘗試
+Tuesday=星期二
+turn=轉
+turtle=烏龜
+twelve=十二
+twenty=二十
+twice=兩次
+two=二
+type=類型；打字
+typhoon=颱風
+ugly=醜的
+umbrella=雨傘
+uncle=叔叔；舅舅
+under=在…下面
+understand=了解
+unhappy=不開心的
+uniform=制服
+until=直到
+up=向上
+us=我們
+use=使用
+useful=有用的
+usually=通常
+vacation=假期
+vegetable=蔬菜
+very=非常
+video=影片
+visit=拜訪
+voice=聲音
+wait=等
+waiter=男服務生
+waitress=女服務生
+wake=醒來
+walk=走路
+wall=牆壁
+want=想要
+warm=溫暖的
+wash=洗
+watch=看；手錶
+water=水
+watermelon=西瓜
+way=路；方法
+we=我們
+weak=虛弱的
+wear=穿；戴
+weather=天氣
+Wednesday=星期三
+week=星期；週
+weekend=週末
+welcome=歡迎
+well=很好地
+west=西方
+wet=溼的
+whale=鯨魚
+what=什麼
+when=何時
+where=哪裡
+which=哪一個
+white=白色
+who=誰
+whose=誰的
+why=為什麼
+wife=妻子
+will=將會
+win=贏
+wind=風
+window=窗戶
+windy=風大的
+winter=冬天
+wish=希望；願望
+with=和…一起
+without=沒有
+woman=女人
+wonderful=很棒的
+word=字
+work=工作
+worker=工人
+world=世界
+worry=擔心
+write=寫
+writer=作家
+wrong=錯的
+year=年
+yellow=黃色
+yes=是
+yesterday=昨天
+yet=還沒；已經
+you=你
+young=年輕的
+your=你的
+yours=你的東西
+yourself=你自己
+zebra=斑馬
+zero=零
+zoo=動物園`;
+
+const BUILTIN = DATA.split("\n").map(l=>{const [w,zh]=l.split("=");return {w:w.trim(),zh:(zh||"").trim()};});
+const TEAMS = [
+  {id:"A",name:"Team A",c:"var(--tA)",soft:"var(--tA-soft)"},
+  {id:"B",name:"Team B",c:"var(--tB)",soft:"var(--tB-soft)"},
+  {id:"C",name:"Team C",c:"var(--tC)",soft:"var(--tC-soft)"},
+  {id:"D",name:"Team D",c:"var(--tD)",soft:"var(--tD-soft)"}
+];
+const ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const GROUPS = {
+  v1:["a","e","i","o","u"],
+  v2:["ee","ea","ai","ay","oa","oo","ou","ow","oi","oy","ie"],
+  r:["ar","er","ir","or","ur"],
+  c2:["ch","sh","th","ck","ph","wh","ng"]
+};
+
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let st = {
+  mode:"mix", teams:2, len:"all", rate:.8, zh:true,
+  letters:new Set(ALPHA), source:"builtin", custom:[],
+  score:{A:0,B:0,C:0,D:0}, round:0, cur:null, done:{}, order:0, recent:[]
+};
+
+function lev(a,b){
+  const m=a.length,n=b.length; if(Math.abs(m-n)>3) return 9;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}
+  return p[n];
+}
+
+function basePool(){ return st.source==="custom" && st.custom.length ? st.custom : BUILTIN; }
+function pool(){
+  return basePool().filter(x=>{
+    const L=x.w.length;
+    if(L<2) return false;
+    if(st.len==="s" && L>4) return false;
+    if(st.len==="m" && (L<5||L>6)) return false;
+    if(st.len==="l" && L<7) return false;
+    return st.letters.has(x.w[0].toUpperCase());
+  });
+}
+
+function missingSpan(w){
+  const lw=w.toLowerCase(), cands=[];
+  for(const [cat,list] of Object.entries(GROUPS)){
+    for(const g of list){ let i=lw.indexOf(g); while(i>=0){ cands.push({cat,g,i}); i=lw.indexOf(g,i+1);} }
+  }
+  if(!cands.length) return null;
+  const two=cands.filter(c=>c.g.length===2);
+  const c = (two.length && Math.random()<.65) ? pick(two) : pick(cands);
+  // drop single-vowel spans that sit inside a chosen 2-letter group? fine either way
+  const opts = shuffle(GROUPS[c.cat].filter(g=>g!==c.g)).slice(0,3);
+  return {...c, opts:shuffle([c.g,...opts])};
+}
+
+function makeRound(){
+  const P=pool(); if(P.length<4) return null;
+  let modes = st.mode==="mix" ? ["listen","spell","missing","meaning"] : [st.mode];
+  let target, type, tries=0;
+  do{
+    target=pick(P); type=pick(modes); tries++;
+    if(type==="meaning" && !target.zh) continue;
+    if(st.recent.includes(target.w) && tries<40) continue;
+    if(type==="missing" && !missingSpan(target.w)) continue;
+    break;
+  }while(tries<80);
+  if(type==="meaning" && !target.zh) type="listen";
+  st.recent=[target.w,...st.recent].slice(0,30);
+  const r={type,target};
+  const all=basePool();
+  if(type==="listen"){
+    const t=target.w.toLowerCase();
+    const scored = all.filter(x=>x.w.toLowerCase()!==t).map(x=>{
+      const s=x.w.toLowerCase(); let sc=0;
+      if(s[0]===t[0]) sc+=2;
+      if(Math.abs(s.length-t.length)<=1) sc+=1;
+      if(s.slice(-2)===t.slice(-2)) sc+=1;
+      const d=lev(s,t); if(d<=2) sc+=3; else if(d<=3) sc+=1;
+      return {x,sc:sc+Math.random()*1.5};
+    }).sort((a,b)=>b.sc-a.sc).slice(0,5).map(o=>o.x);
+    r.opts=shuffle([target,...scored]).map(x=>({key:x.w,label:esc(x.w)}));
+    r.answer=target.w;
+  }else if(type==="meaning"){
+    const others=shuffle(all.filter(x=>x.zh && x.zh!==target.zh && x.w!==target.w));
+    const seen=new Set([target.zh]), dis=[];
+    for(const o of others){ if(!seen.has(o.zh)){seen.add(o.zh);dis.push(o);} if(dis.length===3) break; }
+    r.opts=shuffle([target,...dis]).map(x=>({key:x.w,label:esc(x.zh),zh:true}));
+    r.answer=target.w;
+  }else if(type==="missing"){
+    const m=missingSpan(target.w);
+    r.m=m; r.answer=m.g;
+    r.opts=m.opts.map(g=>({key:g,label:g}));
+  }else{
+    r.answer=target.w.toLowerCase();
+  }
+  return r;
+}
+
+function promptHTML(r){
+  const t=r.target, zh = st.zh && t.zh ? `<div class="zhhint">中文：${esc(t.zh)}</div>` : "";
+  if(r.type==="listen") return `<p class="prompt">Listen and choose.<small>聽單字，選出正確的拼字。</small></p>${zh}`;
+  if(r.type==="meaning") return `<p class="prompt">What does it mean?<small>聽單字，選出正確的中文意思。</small></p>`;
+  if(r.type==="spell") return `<p class="prompt">Listen and spell.<small>聽單字，點字母拼出來（有 ${t.w.length} 個字母）。</small></p>${zh}`;
+  const w=t.w, i=r.m.i, L=r.m.g.length;
+  const clue = esc(w.slice(0,i)) + `<span class="gap">${"_".repeat(L)}</span>` + esc(w.slice(i+L));
+  return `<p class="prompt">Fill in the letters.<small>聽單字，選出空格裡的字母。</small></p><div class="clue">${clue}</div>${zh}`;
+}
+const KIND={listen:"聽音選字",spell:"聽音拼字",missing:"補字母",meaning:"聽英選中"};
+
+function teamBoard(T){
+  const d=document.createElement("div");
+  d.className="team"; d.id="team"+T.id;
+  d.style.setProperty("--c",T.c); d.style.setProperty("--soft",T.soft);
+  d.innerHTML=`<div class="thead"><div><div class="tname">${T.name}</div><div class="status" id="st${T.id}"></div></div>
+    <div class="score"><button class="mini" data-t="${T.id}" data-d="-1" aria-label="${T.name} 減一分">−</button><span class="num" id="sc${T.id}">${st.score[T.id]}</span><button class="mini" data-t="${T.id}" data-d="1" aria-label="${T.name} 加一分">+</button></div></div>
+    <div class="body" id="body${T.id}"></div>`;
+  d.querySelectorAll(".mini").forEach(m=>m.onclick=()=>{st.score[T.id]=Math.max(0,st.score[T.id]+Number(m.dataset.d));bump(T.id);});
+  return d;
+}
+
+function buildArena(){
+  const a=document.getElementById("arena"); a.innerHTML="";
+  TEAMS.slice(0,st.teams).forEach(T=>a.appendChild(teamBoard(T)));
+}
+
+function renderTeamBody(T){
+  const r=st.cur, body=document.getElementById("body"+T.id); body.innerHTML="";
+  if(r.type!=="spell"){
+    const g=document.createElement("div"); g.className="opts";
+    shuffle(r.opts).forEach(o=>{
+      const b=document.createElement("button");
+      b.className="opt"+(o.zh?" zh":""); b.dataset.k=o.key; b.id=`o${T.id}-${o.key}`; b.innerHTML=o.label;
+      b.onclick=()=>finish(T.id, o.key===r.answer, b);
+      g.appendChild(b);
+    });
+    body.appendChild(g); return;
+  }
+  const word=r.answer, n=word.length;
+  const letters=[...word];
+  const extraN = n<=4?2:3, abc="abcdefghijklmnopqrstuvwxyz";
+  for(let i=0;i<extraN;i++) letters.push(abc[Math.floor(Math.random()*26)]);
+  const slots=document.createElement("div"); slots.className="slots"; slots.id="slots"+T.id;
+  for(let i=0;i<n;i++){const s=document.createElement("span");s.className="slot";slots.appendChild(s);}
+  const tiles=document.createElement("div"); tiles.className="tiles";
+  const typed=[];
+  const sync=()=>{ [...slots.children].forEach((s,i)=>s.textContent=typed[i]?typed[i].ch:""); send.disabled=typed.length!==n; };
+  shuffle(letters).forEach((ch,i)=>{
+    const b=document.createElement("button"); b.className="tile"; b.textContent=ch; b.id=`t${T.id}-${i}`;
+    b.onclick=()=>{ if(typed.length>=n) return; typed.push({ch,b}); b.disabled=true; sync(); };
+    tiles.appendChild(b);
+  });
+  const bar=document.createElement("div"); bar.className="spellbar";
+  const back=document.createElement("button"); back.className="btn small"; back.textContent="⌫ 退一格";
+  back.onclick=()=>{ const t=typed.pop(); if(t) t.b.disabled=false; sync(); };
+  const clr=document.createElement("button"); clr.className="btn small"; clr.textContent="清除";
+  clr.onclick=()=>{ while(typed.length){typed.pop().b.disabled=false;} sync(); };
+  const send=document.createElement("button"); send.className="btn small primary"; send.textContent="送出 ✔";
+  send.onclick=()=>{ const s=typed.map(t=>t.ch).join(""); finish(T.id, s===word, slots, s); };
+  bar.append(back,clr,send);
+  body.append(slots,tiles,bar);
+  sync();
+}
+
+function finish(id, ok, el, typedWord){
+  if(st.done[id]) return; st.done[id]=true;
+  const team=document.getElementById("team"+id), s=document.getElementById("st"+id), r=st.cur;
+  team.classList.add("locked");
+  team.querySelectorAll(".opt,.tile,.spellbar button").forEach(b=>b.disabled=true);
+  if(ok){
+    el.classList.add("right");
+    st.order++;
+    const pts = st.order===1 ? 2 : 1;
+    st.score[id]+=pts; bump(id);
+    if(st.order===1) team.classList.add("won");
+    s.textContent = st.order===1 ? "✔ 最快答對！+2" : "✔ 答對 +1";
+  }else{
+    el.classList.add("wrong","shake"); s.textContent="✘ 答錯了";
+    if(r.type!=="spell"){ const right=team.querySelector(`.opt[data-k="${CSS.escape(r.answer)}"]`); if(right) right.classList.add("right"); }
+    else{ const fix=document.createElement("p"); fix.className="fix"; fix.innerHTML=`正確拼法：<b>${esc(r.target.w)}</b>`; team.querySelector(".body").appendChild(fix); }
+  }
+  const ids=TEAMS.slice(0,st.teams).map(t=>t.id);
+  if(ids.every(x=>st.done[x])) reveal(true);
+}
+
+function reveal(on){
+  stage.classList.toggle("ans-hidden",!on);
+  rv.textContent = on ? "遮住答案" : "顯示答案";
+}
+
+function newRound(auto){
+  const r=makeRound();
+  if(!r){
+    document.getElementById("kind").textContent="題庫不足";
+    document.getElementById("promptBox").innerHTML=`<p class="prompt">目前的範圍少於 4 個字<small>請打開「題目設定」，多選幾個字首或改成「全部」長度。</small></p>`;
+    document.getElementById("ans").textContent=""; buildArena(); return;
+  }
+  st.cur=r; st.round++; st.done={}; st.order=0;
+  document.getElementById("round").textContent="Round "+st.round;
+  document.getElementById("kind").textContent=KIND[r.type];
+  document.getElementById("promptBox").innerHTML=promptHTML(r);
+  document.getElementById("ans").innerHTML=`${esc(r.target.w)}${r.target.zh?`<small>${esc(r.target.zh)}</small>`:""}`;
+  reveal(false);
+  buildArena();
+  TEAMS.slice(0,st.teams).forEach(renderTeamBody);
+  if(auto) speak();
+}
+
+function bump(id){ const n=document.getElementById("sc"+id); if(!n) return; n.textContent=st.score[id]; n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); }
+function speak(){
+  try{ const s=window.speechSynthesis; if(!s||!st.cur) return; s.cancel();
+    const u=new SpeechSynthesisUtterance(st.cur.target.w); u.lang="en-US"; u.rate=st.rate; s.speak(u);
+  }catch(e){}
+}
+
+function updateInfo(){
+  const src = st.source==="custom" && st.custom.length ? `自訂字表 ${st.custom.length} 字` : `內建 ${BUILTIN.length} 字`;
+  document.getElementById("poolInfo").textContent = `${src} · 目前範圍 ${pool().length} 字`;
+}
+
+function segBind(id, attr, fn){
+  const box=document.getElementById(id);
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    fn(b.getAttribute(attr));
+  });
+}
+
+// letters
+const lb=document.getElementById("letters");
+ALPHA.forEach(L=>{
+  const b=document.createElement("button"); b.textContent=L; b.setAttribute("aria-pressed","true"); b.id="L"+L;
+  b.onclick=()=>{ st.letters.has(L)?st.letters.delete(L):st.letters.add(L); b.setAttribute("aria-pressed",st.letters.has(L)); updateInfo(); };
+  lb.appendChild(b);
+});
+document.getElementById("allLetters").onclick=()=>{ ALPHA.forEach(L=>st.letters.add(L)); lb.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","true")); updateInfo(); };
+document.getElementById("noLetters").onclick=()=>{ st.letters.clear(); lb.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false")); updateInfo(); };
+
+segBind("modeSeg","data-mode",v=>{st.mode=v;newRound(true);});
+segBind("teamSeg","data-n",v=>{st.teams=Number(v);newRound(false);});
+segBind("lenSeg","data-len",v=>{st.len=v;updateInfo();});
+segBind("rateSeg","data-rate",v=>{st.rate=Number(v);});
+segBind("zhSeg","data-zh",v=>{st.zh=v==="1"; if(st.cur) document.getElementById("promptBox").innerHTML=promptHTML(st.cur);});
+
+// custom list
+const ta=document.getElementById("custom"), msg=document.getElementById("customMsg");
+const saved=store.get("wb-custom"); if(saved) ta.value=saved;
+function parseCustom(text){
+  const out=[], seen=new Set();
+  text.split(/\r?\n/).forEach(line=>{
+    const m=line.trim().match(/^([A-Za-z]+)\s*[,，|\t ]?\s*(.*)$/);
+    if(m && m[1].length>=2 && !seen.has(m[1].toLowerCase())){ seen.add(m[1].toLowerCase()); out.push({w:m[1],zh:m[2].trim()}); }
+  });
+  return out;
+}
+document.getElementById("useCustom").onclick=()=>{
+  const list=parseCustom(ta.value);
+  if(list.length<4){ msg.textContent="至少要有 4 個英文單字（只能是英文字母、2 個字母以上）。"; return; }
+  st.custom=list; st.source="custom"; store.set("wb-custom",ta.value);
+  ALPHA.forEach(L=>st.letters.add(L)); lb.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","true"));
+  msg.textContent=`已載入 ${list.length} 個字，現在只出這些字。`;
+  updateInfo(); newRound(false);
+};
+document.getElementById("useBuiltin").onclick=()=>{ st.source="builtin"; msg.textContent="已改回內建字庫。"; updateInfo(); newRound(false); };
+
+const stage=document.getElementById("stage"), rv=document.getElementById("revealBtn");
+rv.onclick=()=>reveal(stage.classList.contains("ans-hidden"));
+document.getElementById("bigSpeak").onclick=speak;
+document.getElementById("nextBtn").onclick=()=>{ updateInfo(); newRound(true); };
+document.getElementById("resetBtn").onclick=()=>{ Object.keys(st.score).forEach(k=>{st.score[k]=0;bump(k);}); };
+updateInfo();
+newRound(false);
+
+// ---------- question-code mode: a 4-digit code reproduces this round on any tablet, offline, no sign-in ----------
+(function(){
+  const A={M:["mix","listen","spell","missing","meaning"],L:["all","s","m","l"],combos:20,getCombo(){return Math.max(0,this.M.indexOf(st.mode))*4+Math.max(0,this.L.indexOf(st.len))},setCombo(i){st.mode=this.M[Math.floor(i/4)];st.len=this.L[i%4];st.source="builtin";st.letters=new Set(ALPHA)},getKey:()=>st.cur&&st.cur.target?st.cur.target.w:"",setKey:()=>{},prep:()=>{st.recent=[]},getRound:()=>st.round,setRound:v=>{st.round=v;document.getElementById("round").textContent="Round "+v;},guard:()=>((st.source==="custom"&&st.custom.length)||st.letters.size!==26)?"代碼模式需要「全部字首＋內建字庫」":null,failed:()=>!st.cur,teams:["A","B","C","D"],setTeamsMax:()=>{st.teams=4}};
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function withSeed(seed,fn){const o=Math.random;Math.random=mulberry32(Math.imul(seed,2654435761)>>>0);try{return fn();}finally{Math.random=o;}}
+  const NC=Math.max(1,A.combos), K=Math.floor(9000/NC);
+  const encode=(c,s)=>1000+c*K+s;
+  const orig=newRound;
+  const run=(code,args)=>{ if(A.prep) A.prep(); withSeed(code,()=>orig.apply(null,args)); };
+  OL.codeGame({id:"wbattle",A,encode,K,run,orig,setNewRound:fn=>{newRound=fn;}});
+})();
+</script>
+
+</body></html>

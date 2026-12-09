@@ -1,0 +1,390 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>三甲 All About Me Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Layout: header with topic + team controls, prompt stage (scene / Q / A / controls), then 2–4 team boards. Single bright classroom theme by choice: peach ground echoing the textbook unit band, orange accent. */
+:root{
+  color-scheme: light;
+  --bg:#fbf1ea; --ink:#2a2420; --muted:#6e625a; --card:#ffffff; --line:#ecdcd0;
+  --accent:#e2581f; --hl:#d6342b; --sun:#f2b705;
+  --tA:#c23b7a; --tA-soft:#fbe2ee; --tB:#2a7bd4; --tB-soft:#deebfb;
+  --tC:#8a3fc4; --tC-soft:#efe3fa; --tD:#2c8c55; --tD-soft:#dff2e6;
+  --good:#1e9a5a; --bad:#c9303f;
+  --display:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","Baloo 2",system-ui,sans-serif;
+  --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px}
+.wrap{max-width:1400px;margin:0 auto;padding-inline:16px;padding-block:14px 26px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand h1{margin:0;font-family:var(--display);font-size:1.7rem;font-weight:800;line-height:1;color:var(--accent)}
+.brand h1 b{color:var(--hl)}
+.brand small{display:block;color:var(--muted);font-size:.85rem;font-weight:500;margin-top:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.95rem}
+.btn.primary{background:var(--ink);color:var(--card)}
+.btn:hover{transform:translateY(-1px)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:7px 12px;font-weight:700;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--card)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+.stage{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:12px 22px;align-items:center}
+.scene{width:150px;min-height:140px;border-radius:18px;background:var(--bg);display:grid;place-items:center;text-align:center;padding:8px;font-family:var(--emoji);font-size:64px;line-height:1.1}
+.scene .cap{display:block;font-family:var(--body);font-size:.95rem;font-weight:700;color:var(--ink);margin-top:6px;line-height:1.3}
+.scene .word{display:block;font-family:var(--display);font-weight:800;font-size:2rem;letter-spacing:.1em;color:var(--ink);margin-top:4px}
+.scene .gap{color:var(--hl)}
+.lines{display:flex;flex-direction:column;gap:10px;min-width:0}
+.task{color:var(--muted);font-size:.95rem;margin:0}
+.line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tag{font-family:var(--display);font-weight:800;font-size:.85rem;letter-spacing:.08em;padding:2px 10px;border-radius:6px;background:var(--bg);color:var(--muted);flex:none}
+.q{font-family:var(--display);font-weight:700;font-size:clamp(1.45rem,3.1vw,2.5rem);line-height:1.15}
+.a{font-family:var(--display);font-weight:700;font-size:clamp(1.35rem,2.9vw,2.3rem);line-height:1.15;color:var(--good)}
+.a.no{color:var(--bad)}
+.a .then{color:var(--ink)}
+.u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--sun)}
+.r{color:var(--hl)}
+.ans-hidden .a{filter:blur(13px);user-select:none}
+.side{display:flex;flex-direction:column;gap:8px}
+.round{font-family:var(--display);font-weight:800;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+
+.arena{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.team{border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;border:3px solid transparent;background:var(--soft);transition:border-color .2s;min-width:0}
+.team.won{border-color:var(--c)}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tname{font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1;color:var(--c)}
+.status{font-weight:700;font-size:.95rem;min-height:1.4em}
+.score{display:flex;align-items:center;gap:8px}
+.num{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--c)}
+.mini{width:32px;height:32px;border-radius:50%;border:2px solid var(--c);color:var(--c);background:var(--card);font-weight:800;font-size:1.05rem;line-height:1}
+.rowlab{font-size:.8rem;font-weight:800;color:var(--muted);margin:2px 0 -4px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);min-height:84px;transition:transform .12s,border-color .12s,opacity .2s}
+.card:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ink)}
+.card .pic{font-family:var(--emoji);font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.05}
+.card svg{width:min(70px,100%);height:auto}
+.card .big{font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1;color:var(--accent)}
+.card .say{font-family:var(--display);font-weight:800;font-size:clamp(1rem,1.8vw,1.3rem);line-height:1.15;text-align:center;padding:4px 2px}
+.card .letter{font-family:var(--display);font-weight:800;font-size:clamp(2rem,4vw,2.8rem);line-height:1}
+.scene .roman{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:64px;color:var(--ink)}
+.scene .letter{font-family:var(--display);font-weight:800;font-size:80px;color:var(--accent)}
+.card .en{font-family:var(--display);font-weight:800;font-size:clamp(.92rem,1.5vw,1.15rem);line-height:1.1;text-align:center}
+.card .zh{font-size:.75rem;color:var(--muted);font-weight:500}
+.card .pill{background:var(--accent);color:var(--card);font-family:var(--display);font-weight:800;border-radius:999px;padding:4px 16px;font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.1}
+.hidezh .zh{display:none}
+.card.sel{border-color:var(--c);box-shadow:0 0 0 3px var(--c) inset}
+.card:disabled{cursor:default}
+.card.right{border-color:var(--good);background:#e4f6ec}
+.card.wrong{border-color:var(--bad);background:#fde6e8;opacity:.8}
+.locked .card:not(.right):not(.wrong){opacity:.45}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.foot{color:var(--muted);font-size:.85rem;text-align:center;margin:0}
+
+@media (max-width:820px){.stage{grid-template-columns:auto 1fr}.side{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+@media (max-width:480px){.stage{grid-template-columns:1fr}.scene{margin:0 auto}.grid{--cols:3!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div class="brand"><h1>三甲 All About Me <b>Review 1</b></h1><small>Starter 數字 · Unit 1 名字 · Unit 2 年齡 · 日常用語 · 羅馬數字 · 字母 Aa–Oo</small></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="題目範圍" id="modeSeg">
+        <button data-mode="mix" aria-pressed="true">混合</button>
+        <button data-mode="name" aria-pressed="false">名字</button>
+        <button data-mode="age" aria-pressed="false">數字年齡</button>
+        <button data-mode="talk" aria-pressed="false">日常用語</button>
+        <button data-mode="roman" aria-pressed="false">羅馬數字</button>
+        <button data-mode="abc" aria-pressed="false">字母</button>
+      </div>
+      <div class="seg" role="group" aria-label="隊伍數" id="teamSeg">
+        <button data-n="2" aria-pressed="true">2 隊</button>
+        <button data-n="3" aria-pressed="false">3 隊</button>
+        <button data-n="4" aria-pressed="false">4 隊</button>
+      </div>
+      <button class="btn" id="zhBtn">隱藏中文</button>
+      <button class="btn" id="resetBtn">分數歸零</button>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <div class="scene" id="scene"></div>
+    <div class="lines">
+      <p class="task" id="task"></p>
+      <div class="line" id="qLine"><span class="tag">Q</span><span class="q" id="q"></span></div>
+      <div class="line"><span class="tag">A</span><span class="a" id="a"></span></div>
+    </div>
+    <div class="side">
+      <div class="round" id="round">Round 1</div>
+      <button class="btn" id="speakBtn">🔊 唸題目</button>
+      <button class="btn" id="revealBtn">遮住回答</button>
+      <button class="btn primary" id="nextBtn">下一題 ▶</button>
+    </div>
+  </section>
+
+  <section class="arena" id="arena"></section>
+  <p class="foot">計分：最快答對 +2，其他答對的隊伍 +1。每隊每題只有一次機會，全部隊伍作答完會自動顯示答案。</p>
+</div>
+
+<style>
+/* question-code mode (offline tablets) — fixed colours so it reads on every game's theme */
+.cm-code{display:flex;flex-direction:column;align-items:center;gap:2px;background:#1f2622;color:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:.85rem;text-align:center}
+.cm-code b{font-family:"Baloo 2",system-ui,sans-serif;font-size:2.2rem;letter-spacing:.18em;color:#f2b705;line-height:1}
+.cm-code small{font-weight:600;color:#cfd8d2;font-size:.7rem}
+.cm-qrbtn{border:2px solid #1f2622;background:#f2b705;color:#1f2622;border-radius:999px;padding:8px 14px;font-weight:800;font:inherit;font-weight:800;cursor:pointer}
+.cm-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.cm-pop .box{background:#fff;color:#1f2622;border-radius:18px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.cm-pop #cmQRbox{width:220px;height:220px;display:grid;place-items:center}
+.cm-pop #cmQRbox svg{width:100%;height:100%}
+.cm-pop code{font-size:.75rem;word-break:break-all;color:#555}
+.cm-pop p{margin:0;font-size:.9rem}
+.cm-bar{display:none;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#1f2622;color:#fff;border-radius:16px;padding:12px;font-weight:800;font-size:1.1rem}
+.cm-bar select,.cm-bar input{font:inherit;font-weight:800;border-radius:10px;border:0;padding:6px 10px;color:#1f2622;background:#fff}
+.cm-bar input{width:6.5ch;font-size:1.8rem;letter-spacing:.2em;text-align:center}
+.cm-bar button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;background:#f2b705;color:#1f2622;cursor:pointer}
+.cm-bar .cm-msg{width:100%;text-align:center;font-size:.9rem;color:#ffd2d2;min-height:1.2em}
+body.cm-tablet .cm-bar{display:flex}
+body.cm-tablet .tools,body.cm-tablet #nextBtn,body.cm-tablet #revealBtn,body.cm-tablet #round,body.cm-tablet .score,body.cm-tablet .foot,body.cm-tablet details.settings,body.cm-tablet .chart,body.cm-tablet .cm-code{display:none!important}
+body.cm-tablet .team:not(.cm-mine){display:none!important}
+body.cm-tablet .arena{grid-template-columns:1fr!important}
+body.cm-wait .stage,body.cm-wait .arena{display:none!important}
+.cm-verdict{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));border-radius:18px;padding:16px;text-align:center;color:#fff;font-weight:800;font-size:1.8rem;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cm-verdict.ok{background:#1e9a5a}.cm-verdict.no{background:#c9303f}
+.cm-verdict small{display:block;font-size:1rem;font-weight:600}
+.cm-verdict button{margin-top:8px;font:inherit;font-size:1rem;font-weight:800;border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#1f2622;cursor:pointer}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="online.js"></script>
+<script>
+function avatar(skin,hair,shirt,style){
+  const hairShape = {
+    short:`<path d="M18 30c0-12 8-19 18-19s18 7 18 19c-4-6-10-8-18-8s-14 2-18 8z" fill="${hair}"/>`,
+    spiky:`<path d="M17 30l3-14 6 6 4-10 6 8 6-9 4 10 6-5 2 14c-5-5-11-7-18-7s-14 2-19 7z" fill="${hair}"/>`,
+    long:`<path d="M15 50V30c0-12 9-19 21-19s21 7 21 19v20h-7V30c-4-4-8-6-14-6s-10 2-14 6v20z" fill="${hair}"/>`,
+    pony:`<path d="M18 30c0-12 8-19 18-19s18 7 18 19c-4-6-10-8-18-8s-14 2-18 8z" fill="${hair}"/><circle cx="58" cy="22" r="7" fill="${hair}"/>`,
+    curly:`<g fill="${hair}"><circle cx="22" cy="24" r="7"/><circle cx="30" cy="17" r="7"/><circle cx="40" cy="16" r="7"/><circle cx="49" cy="22" r="7"/><circle cx="52" cy="30" r="5"/><circle cx="19" cy="31" r="5"/></g>`,
+    cap:`<path d="M17 28c0-11 8-17 19-17s19 6 19 17z" fill="${hair}"/><rect x="34" y="24" width="26" height="5" rx="2.5" fill="${hair}"/>`
+  }[style];
+  return `<svg viewBox="0 0 72 72" aria-hidden="true">
+    <path d="M14 72c0-14 10-20 22-20s22 6 22 20z" fill="${shirt}"/>
+    <circle cx="36" cy="34" r="17" fill="${skin}"/>
+    ${hairShape}
+    <circle cx="30" cy="36" r="2.2" fill="#2a2420"/><circle cx="42" cy="36" r="2.2" fill="#2a2420"/>
+    <path d="M31 43q5 4 10 0" stroke="#2a2420" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="26" cy="41" r="2.5" fill="#f39a8a" opacity=".6"/><circle cx="46" cy="41" r="2.5" fill="#f39a8a" opacity=".6"/>
+  </svg>`;
+}
+const NAMES = [
+  {en:"Abu",    pic:avatar("#b07a52","#2a2420","#e2581f","curly")},
+  {en:"Amber",  pic:avatar("#f3cfaa","#c9741f","#9b59d0","long")},
+  {en:"Edison", pic:avatar("#f1c9a0","#3b2a20","#1b8a8f","spiky")},
+  {en:"Mia",    pic:avatar("#f6d6b8","#1f1a17","#e2477a","pony")},
+  {en:"Rocky",  pic:avatar("#d9a679","#5a3a22","#2f6fd1","cap")},
+  {en:"Teddy",  pic:avatar("#f4d4b0","#d8a531","#3c9a4a","short")}
+];
+// Ten-frame pictures for numbers
+function tenFrame(n){
+  let s=`<svg viewBox="0 0 110 48" aria-hidden="true"><rect x="2" y="2" width="106" height="44" rx="6" fill="#fff" stroke="#c9b6a8" stroke-width="2"/>`;
+  for(let i=0;i<10;i++){
+    const x=13+(i%5)*21, y=i<5?14:34;
+    s+=`<circle cx="${x}" cy="${y}" r="7" fill="${i<n?'#e2581f':'none'}" stroke="#c9b6a8" stroke-width="${i<n?0:1.5}"/>`;
+  }
+  return s+`</svg>`;
+}
+const WORDS=["one","two","three","four","five","six","seven","eight","nine","ten"];
+const ZH=["一","二","三","四","五","六","七","八","九","十"];
+const NUMS = WORDS.map((w,i)=>({en:w,n:i+1,zh:ZH[i],pic:tenFrame(i+1)}));
+
+const E=e=>`<span class="pic" aria-hidden="true">${e}</span>`;
+const ROMAN=["I","II","III","IV","V","VI","VII","VIII","IX","X"];
+const TALK=[
+  {q:"How are you?",a:"I'm fine.",zh:"我很好。"},
+  {q:"Thank you.",a:"You're welcome.",zh:"不客氣。"},
+  {q:"What is your name?",a:"My name is Abu.",zh:"我的名字是 Abu。"},
+  {q:"How old are you?",a:"I am ten years old.",zh:"我十歲。"},
+  {q:"Hi! I am Edison.",a:"Hello! I am Mia.",zh:"哈囉！我是 Mia。"}
+];
+const LETTERS="ABCDEFGHIJKLMNO".split("");
+const LOOKALIKE={b:"dpq",d:"bpq",g:"jq",i:"jl",j:"gi",l:"i",m:"nw",n:"mh",o:"ac",c:"eo",e:"ca",f:"t",h:"nk",k:"h",a:"oe"};
+const TEAMS=[
+  {id:"A",name:"Team A",c:"var(--tA)",soft:"var(--tA-soft)"},
+  {id:"B",name:"Team B",c:"var(--tB)",soft:"var(--tB-soft)"},
+  {id:"C",name:"Team C",c:"var(--tC)",soft:"var(--tC-soft)"},
+  {id:"D",name:"Team D",c:"var(--tD)",soft:"var(--tD-soft)"}
+];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const U=t=>`<span class="u">${t}</span>`;
+const numCard=x=>({key:x.en,html:`<span class="big">${x.n}</span>${x.pic}<span class="en">${x.en}</span><span class="zh">${x.zh}</span>`});
+
+let st={mode:"mix",teams:2,score:{A:0,B:0,C:0,D:0},round:0,cur:null,done:{},order:0,lastKey:""};
+
+// person table (I / you / he / she / we / they) with the verb forms each unit uses
+const PU=[
+  {s:"I",S:"I",be:"am",Be:"Am",c:"I am",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"my",Poss:"My",zh:"我",neg:"I am not",emo:"🙋"},
+  {s:"you",S:"You",be:"are",Be:"Are",c:"You are",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"your",Poss:"Your",zh:"你",neg:"you are not",emo:"👉"},
+  {s:"he",S:"He",be:"is",Be:"Is",c:"He is",Do:"Does",do:"does",dont:"does not",has:"has",go:"goes",poss:"his",Poss:"His",zh:"他",neg:"he is not",emo:"👦"},
+  {s:"she",S:"She",be:"is",Be:"Is",c:"She is",Do:"Does",do:"does",dont:"does not",has:"has",go:"goes",poss:"her",Poss:"Her",zh:"她",neg:"she is not",emo:"👧"},
+  {s:"we",S:"We",be:"are",Be:"Are",c:"We are",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"our",Poss:"Our",zh:"我們",neg:"we are not",emo:"🙋‍♂️🙋‍♀️"},
+  {s:"they",S:"They",be:"are",Be:"Are",c:"They are",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"their",Poss:"Their",zh:"他們",neg:"they are not",emo:"👦👧"}];
+const quPick=()=>pick(PU.filter(p=>["you","he","she","they"].includes(p.s)));
+const ansU=p=>p.s==="you"?PU[0]:p;
+const clU=p=>p.s==="I"?"I am":p.c.toLowerCase();
+const GENDER_U={Abu:"he",Edison:"he",Rocky:"he",Teddy:"he",Amber:"she",Mia:"she"};
+
+function makeRound(){
+  const pools={mix:["name","age","age","talk","roman","abc","abc"],name:["name"],age:["age"],talk:["talk"],roman:["roman"],abc:["abc"]};
+  const type=pick(pools[st.mode]);
+  if(type==="name"){
+    const p=pick(NAMES.filter(x=>x.en!=="Edison")), greet=pick(["Hi","Hello"]), s=pick([0,1,2,3,4]), g=PU.find(x=>x.s===GENDER_U[p.en]);
+    const nm=U(p.en);
+    return {type,key:"n"+p.en+s,answer:p.en,scene:`👋<span class="cap">${s>=3?g.zh:"他"}叫什麼名字？</span>`,
+      task:`聽問句和回答，選出<strong>${s>=3?g.zh:"他"}叫什麼名字</strong>。`,
+      q: s===2?`${greet}! I am Edison. What is your name?`:s>=3?`What is ${g.poss} name?`:"What is your name?",
+      a: s===0?`My name is ${nm}.`:s===1?`I am ${nm}.`:s===2?`${greet}! My name is ${nm}.`:s===3?`${g.Poss} name is ${nm}.`:`${g.c} ${nm}.`,
+      groups:[{cols:3,items:NAMES.map(x=>({key:x.en,html:`${x.pic}<span class="en">${x.en}</span>`}))}]};
+  }
+  if(type==="age"){
+    const n=pick(NUMS), s=pick([0,1]), p=quPick(), a=ansU(p), yr=n.n===1?"year":"years";
+    return {type,key:"a"+n.en+s+p.s,answer:n.en,scene:`🎂<span class="cap">${p.zh}幾歲？</span>`,
+      task:`聽問句和回答，選出<strong>${a.zh==="我"?"他":a.zh}幾歲</strong>（Starter 的 1–5 也會出現）。`,
+      q:`How old ${p.be} ${p.s}?`, a: s===0?`${a.c} ${U(n.en)}.`:`${a.c} ${U(n.en)} ${yr} old.`,
+      groups:[{cols:5,items:NUMS.map(numCard)}]};
+  }
+  if(type==="talk"){
+    const t=pick(TALK);
+    return {type,key:"t"+t.q,answer:t.a,hide:true,scene:`💬<span class="cap">要怎麼回答？</span>`,
+      task:"聽別人說的話，選出<strong>最適合的回答</strong>。",q:t.q,a:`${t.a} <span class="then">${t.zh}</span>`,say:t.q,
+      groups:[{cols:3,items:TALK.map(x=>({key:x.a,html:`<span class="say">${x.a}</span><span class="zh">${x.zh}</span>`}))}]};
+  }
+  if(type==="roman"){
+    const n=pick(NUMS), i=n.n-1;
+    if(Math.random()<.5) return {type,key:"r1"+i,answer:n.en,hide:true,noQ:true,say:n.en,
+      scene:`<span class="roman">${ROMAN[i]}</span><span class="cap">羅馬數字</span>`,
+      task:"看羅馬數字，選出<strong>正確的英文數字</strong>。",q:"",a:`${ROMAN[i]} = ${n.n} = ${U(n.en)}`,
+      groups:[{cols:5,items:NUMS.map(x=>({key:x.en,html:`<span class="en">${x.en}</span><span class="zh">${x.zh}</span>`}))}]};
+    return {type,key:"r2"+i,answer:ROMAN[i],hide:true,noQ:true,say:n.en,
+      scene:`🔊<span class="cap">聽數字</span>`,
+      task:"聽英文數字，選出<strong>正確的羅馬數字</strong>。",q:"",a:`${U(n.en)} = ${n.n} = ${ROMAN[i]}`,
+      groups:[{cols:5,items:ROMAN.map(r=>({key:r,html:`<span class="letter" style="font-family:Georgia,'Times New Roman',serif">${r}</span>`}))}]};
+  }
+  const L=pick(LETTERS), l=L.toLowerCase();
+  if(Math.random()<.5){
+    const near=(LOOKALIKE[l]||"").split("").filter(Boolean);
+    const pool=shuffle([...new Set([...near,...shuffle("abcdefghijklmno".split("").filter(x=>x!==l))])].filter(x=>x!==l)).slice(0,5);
+    return {type,key:"l1"+L,answer:l,hide:true,noQ:true,say:L,
+      scene:`<span class="letter">${L}</span><span class="cap">大寫配小寫</span>`,
+      task:"看大寫字母，選出<strong>對應的小寫字母</strong>。",q:"",a:`${L} → ${U(l)}`,
+      groups:[{cols:3,items:shuffle([l,...pool]).map(x=>({key:x,html:`<span class="letter">${x}</span>`}))}]};
+  }
+  return {type,key:"l2"+L,answer:L,hide:true,noQ:true,say:L,
+    scene:`🔊<span class="cap">聽字母</span>`,
+    task:"聽字母的名字，選出<strong>正確的字母</strong>。",q:"",a:`${U(L+l)}`,
+    groups:[{cols:5,items:LETTERS.map(x=>({key:x,html:`<span class="letter">${x}${x.toLowerCase()}</span>`}))}]};
+}
+
+function buildBoards(){
+  const arena=document.getElementById("arena"); arena.innerHTML="";
+  TEAMS.slice(0,st.teams).forEach(T=>{
+    const d=document.createElement("div");
+    d.className="team"; d.id="team"+T.id; d.style.setProperty("--c",T.c); d.style.setProperty("--soft",T.soft);
+    d.innerHTML=`<div class="thead"><div><div class="tname">${T.name}</div><div class="status" id="st${T.id}"></div></div>
+      <div class="score"><button class="mini" data-d="-1" aria-label="${T.name} 減一分">−</button><span class="num" id="sc${T.id}">${st.score[T.id]}</span><button class="mini" data-d="1" aria-label="${T.name} 加一分">+</button></div></div>`;
+    d.querySelectorAll(".mini").forEach(m=>m.onclick=()=>{st.score[T.id]=Math.max(0,st.score[T.id]+Number(m.dataset.d));bump(T.id);});
+    const picked={};
+    st.cur.groups.forEach((g,gi)=>{
+      if(g.label){const l=document.createElement("div");l.className="rowlab";l.textContent=g.label;d.appendChild(l);}
+      const grid=document.createElement("div"); grid.className="grid"; grid.style.setProperty("--cols",g.cols);
+      shuffle(g.items).forEach(it=>{
+        const b=document.createElement("button"); b.className="card"; b.dataset.k=it.key; b.dataset.g=gi;
+        b.id=`c${T.id}-${gi}-${it.key.replace(/\W/g,"_")}`; b.innerHTML=it.html;
+        b.onclick=()=>{
+          if(st.done[T.id]) return;
+          if(st.cur.two){
+            d.querySelectorAll(`.card[data-g="${gi}"]`).forEach(c=>c.classList.remove("sel"));
+            b.classList.add("sel"); picked[gi]=b;
+            if(picked[0]&&picked[1]) finish(T.id,[picked[0],picked[1]]);
+          } else finish(T.id,[b]);
+        };
+        grid.appendChild(b);
+      });
+      d.appendChild(grid);
+    });
+    arena.appendChild(d);
+  });
+}
+
+function finish(id,btns){
+  st.done[id]=true;
+  const team=document.getElementById("team"+id), s=document.getElementById("st"+id);
+  team.classList.add("locked");
+  team.querySelectorAll(".card").forEach(c=>{c.disabled=true;c.classList.remove("sel");});
+  const keys=st.cur.answer.split("|");
+  const ok=btns.every((b,i)=>b.dataset.k===keys[i]);
+  btns.forEach((b,i)=>b.classList.add(b.dataset.k===keys[i]?"right":"wrong"));
+  keys.forEach((k,gi)=>{const r=team.querySelector(`.card[data-g="${gi}"][data-k="${CSS.escape(k)}"]`); if(r) r.classList.add("right");});
+  if(ok){
+    st.order++; const pts=st.order===1?2:1; st.score[id]+=pts; bump(id);
+    if(st.order===1) team.classList.add("won");
+    s.textContent=st.order===1?"✔ 最快答對！+2":"✔ 答對 +1";
+  }else{
+    btns.forEach(b=>{if(b.classList.contains("wrong")) b.classList.add("shake");});
+    s.textContent="✘ 答錯了";
+  }
+  if(TEAMS.slice(0,st.teams).every(t=>st.done[t.id])) setHidden(false);
+}
+function setHidden(h){stage.classList.toggle("ans-hidden",h);rv.textContent=h?"顯示回答":"遮住回答";}
+
+function newRound(auto){
+  let r; do{r=makeRound();}while(r.key===st.lastKey);
+  st.lastKey=r.key; st.cur=r; st.round++; st.done={}; st.order=0;
+  document.getElementById("round").textContent="Round "+st.round;
+  document.getElementById("scene").innerHTML=r.scene;
+  document.getElementById("task").innerHTML=r.task;
+  document.getElementById("qLine").hidden=!!r.noQ;
+  document.getElementById("q").innerHTML=r.q;
+  const a=document.getElementById("a"); a.className="a"+(r.yes===false?" no":""); a.innerHTML=r.a;
+  setHidden(!!r.hide);
+  buildBoards();
+  if(auto && (r.type==="roman"||r.type==="abc"||r.type==="talk")) speak();
+}
+function bump(id){const n=document.getElementById("sc"+id); if(!n) return; n.textContent=st.score[id]; n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop");}
+function speak(){
+  try{const s=window.speechSynthesis; if(!s||!st.cur) return; s.cancel();
+    const parts=st.cur.say?[st.cur.say]:[document.getElementById("q").textContent,document.getElementById("a").textContent];
+    parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang="en-US";u.rate=.85;s.speak(u);});
+  }catch(e){}
+}
+function segBind(id,attr,fn){const box=document.getElementById(id);box.querySelectorAll("button").forEach(b=>b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(b.getAttribute(attr));});}
+
+const stage=document.getElementById("stage"), rv=document.getElementById("revealBtn");
+rv.onclick=()=>setHidden(!stage.classList.contains("ans-hidden"));
+document.getElementById("speakBtn").onclick=speak;
+document.getElementById("nextBtn").onclick=()=>newRound(true);
+document.getElementById("zhBtn").onclick=e=>{const h=document.getElementById("app").classList.toggle("hidezh");e.target.textContent=h?"顯示中文":"隱藏中文";};
+document.getElementById("resetBtn").onclick=()=>{Object.keys(st.score).forEach(k=>{st.score[k]=0;bump(k);});};
+segBind("modeSeg","data-mode",v=>{st.mode=v;newRound(true);});
+segBind("teamSeg","data-n",v=>{st.teams=Number(v);newRound(false);});
+newRound(false);
+
+// ---------- question-code mode: a 4-digit code reproduces this round on any tablet, offline, no sign-in ----------
+(function(){
+  const A={M:[...document.querySelectorAll("#modeSeg [data-mode]")].map(b=>b.dataset.mode),get combos(){return this.M.length},getCombo(){return Math.max(0,this.M.indexOf(st.mode))},setCombo(i){st.mode=this.M[i]},getKey:()=>st.lastKey,setKey:v=>{st.lastKey=v},getRound:()=>st.round,setRound:v=>{st.round=v;document.getElementById("round").textContent="Round "+v;},teams:["A","B","C","D"],setTeamsMax:()=>{st.teams=4}};
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function withSeed(seed,fn){const o=Math.random;Math.random=mulberry32(Math.imul(seed,2654435761)>>>0);try{return fn();}finally{Math.random=o;}}
+  const NC=Math.max(1,A.combos), K=Math.floor(9000/NC);
+  const encode=(c,s)=>1000+c*K+s;
+  const orig=newRound;
+  const run=(code,args)=>{ if(A.prep) A.prep(); withSeed(code,()=>orig.apply(null,args)); };
+  OL.codeGame({id:"amrev",A,encode,K,run,orig,setNewRound:fn=>{newRound=fn;}});
+})();
+</script>
+
+</body></html>

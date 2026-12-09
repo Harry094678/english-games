@@ -1,0 +1,370 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>四甲 Weather and Me Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Layout: header with topic + team controls, prompt stage (scene / Q / A / controls), then 2–4 team boards. Single bright classroom theme by choice: sky blue ground, sun-yellow highlight. */
+:root{
+  color-scheme: light;
+  --bg:#eaf4fb; --ink:#1d2b3a; --muted:#5a6b7c; --card:#ffffff; --line:#cfe1ee;
+  --accent:#e2386a; --sun:#f4b400;
+  --tA:#e8641b; --tA-soft:#fde8da; --tB:#2a7bd4; --tB-soft:#deebfb;
+  --tC:#8a3fc4; --tC-soft:#efe3fa; --tD:#2c8c55; --tD-soft:#dff2e6;
+  --good:#1e9a5a; --bad:#c9303f;
+  --display:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","Baloo 2",system-ui,sans-serif;
+  --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px}
+.wrap{max-width:1400px;margin:0 auto;padding-inline:16px;padding-block:14px 26px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand h1{margin:0;font-family:var(--display);font-size:1.7rem;font-weight:800;line-height:1;color:var(--accent)}
+.brand small{display:block;color:var(--muted);font-size:.85rem;font-weight:500;margin-top:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.95rem}
+.btn.primary{background:var(--ink);color:var(--card)}
+.btn:hover{transform:translateY(-1px)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:7px 12px;font-weight:700;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--card)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+.stage{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:12px 22px;align-items:center}
+.scene{width:140px;min-height:140px;border-radius:18px;background:var(--bg);display:grid;place-items:center;text-align:center;padding:8px;font-family:var(--emoji);font-size:64px;line-height:1.1}
+.scene .cap{display:block;font-family:var(--body);font-size:.95rem;font-weight:700;color:var(--ink);margin-top:6px;line-height:1.3}
+.scene .bignum{font-family:var(--display);font-weight:800;font-size:72px;color:var(--accent)}
+.lines{display:flex;flex-direction:column;gap:10px;min-width:0}
+.task{color:var(--muted);font-size:.95rem;margin:0}
+.line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tag{font-family:var(--display);font-weight:800;font-size:.85rem;letter-spacing:.08em;padding:2px 10px;border-radius:6px;background:var(--bg);color:var(--muted);flex:none}
+.q{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,3.2vw,2.6rem);line-height:1.15}
+.a{font-family:var(--display);font-weight:700;font-size:clamp(1.35rem,2.9vw,2.3rem);line-height:1.15;color:var(--good)}
+.a.no{color:var(--bad)}
+.a .then{color:var(--ink)}
+.u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--sun)}
+.ans-hidden .a{filter:blur(13px);user-select:none}
+.side{display:flex;flex-direction:column;gap:8px}
+.round{font-family:var(--display);font-weight:800;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+
+.arena{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.team{border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;border:3px solid transparent;background:var(--soft);transition:border-color .2s;min-width:0}
+.team.won{border-color:var(--c)}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tname{font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1;color:var(--c)}
+.status{font-weight:700;font-size:.95rem;min-height:1.4em}
+.score{display:flex;align-items:center;gap:8px}
+.num{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--c)}
+.mini{width:32px;height:32px;border-radius:50%;border:2px solid var(--c);color:var(--c);background:var(--card);font-weight:800;font-size:1.05rem;line-height:1}
+.rowlab{font-size:.8rem;font-weight:800;color:var(--muted);margin:2px 0 -4px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);min-height:84px;transition:transform .12s,border-color .12s,opacity .2s}
+.card:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ink)}
+.card .pic{font-family:var(--emoji);font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.05}
+.card .pic svg{width:clamp(26px,3vw,34px);height:auto}
+.card .digit{font-family:var(--display);font-weight:800;font-size:clamp(2rem,3.6vw,2.8rem);line-height:1;color:var(--accent)}
+.card .en{font-family:var(--display);font-weight:800;font-size:clamp(.95rem,1.6vw,1.2rem);line-height:1.1;text-align:center}
+.card .phrase{font-family:var(--display);font-weight:800;font-size:clamp(1.05rem,1.9vw,1.4rem);line-height:1.15;text-align:center;padding:6px 2px}
+.card .zh{font-size:.75rem;color:var(--muted);font-weight:500}
+.hidezh .zh{display:none}
+.card.sel{border-color:var(--c);box-shadow:0 0 0 3px var(--c) inset}
+.card:disabled{cursor:default}
+.card.right{border-color:var(--good);background:#e4f6ec}
+.card.wrong{border-color:var(--bad);background:#fde6e8;opacity:.8}
+.locked .card:not(.right):not(.wrong){opacity:.45}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.foot{color:var(--muted);font-size:.85rem;text-align:center;margin:0}
+
+@media (max-width:820px){.stage{grid-template-columns:auto 1fr}.side{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+@media (max-width:480px){.stage{grid-template-columns:1fr}.scene{margin:0 auto}.grid{--cols:3!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div class="brand"><h1>四甲 Weather and Me</h1><small>Starter · Unit 1 天氣 · Unit 2 感覺 複習搶分賽</small></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="題目範圍" id="modeSeg">
+        <button data-mode="mix" aria-pressed="true">混合</button>
+        <button data-mode="starter" aria-pressed="false">數字・職業</button>
+        <button data-mode="weather" aria-pressed="false">天氣</button>
+        <button data-mode="feel" aria-pressed="false">感覺</button>
+        <button data-mode="phrase" aria-pressed="false">實用語</button>
+      </div>
+      <div class="seg" role="group" aria-label="隊伍數" id="teamSeg">
+        <button data-n="2" aria-pressed="true">2 隊</button>
+        <button data-n="3" aria-pressed="false">3 隊</button>
+        <button data-n="4" aria-pressed="false">4 隊</button>
+      </div>
+      <button class="btn" id="zhBtn">隱藏中文</button>
+      <button class="btn" id="resetBtn">分數歸零</button>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <div class="scene" id="scene"></div>
+    <div class="lines">
+      <p class="task" id="task"></p>
+      <div class="line" id="qLine"><span class="tag">Q</span><span class="q" id="q"></span></div>
+      <div class="line"><span class="tag">A</span><span class="a" id="a"></span></div>
+    </div>
+    <div class="side">
+      <div class="round" id="round">Round 1</div>
+      <button class="btn" id="speakBtn">🔊 唸題目</button>
+      <button class="btn" id="revealBtn">遮住回答</button>
+      <button class="btn primary" id="nextBtn">下一題 ▶</button>
+    </div>
+  </section>
+
+  <section class="arena" id="arena"></section>
+  <p class="foot">計分：最快答對 +2，其他答對的隊伍 +1。每隊每題只有一次機會。天氣題要選兩張卡（天空＋溫度），兩張都對才算對。</p>
+</div>
+
+<style>
+/* question-code mode (offline tablets) — fixed colours so it reads on every game's theme */
+.cm-code{display:flex;flex-direction:column;align-items:center;gap:2px;background:#1f2622;color:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:.85rem;text-align:center}
+.cm-code b{font-family:"Baloo 2",system-ui,sans-serif;font-size:2.2rem;letter-spacing:.18em;color:#f2b705;line-height:1}
+.cm-code small{font-weight:600;color:#cfd8d2;font-size:.7rem}
+.cm-qrbtn{border:2px solid #1f2622;background:#f2b705;color:#1f2622;border-radius:999px;padding:8px 14px;font-weight:800;font:inherit;font-weight:800;cursor:pointer}
+.cm-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.cm-pop .box{background:#fff;color:#1f2622;border-radius:18px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.cm-pop #cmQRbox{width:220px;height:220px;display:grid;place-items:center}
+.cm-pop #cmQRbox svg{width:100%;height:100%}
+.cm-pop code{font-size:.75rem;word-break:break-all;color:#555}
+.cm-pop p{margin:0;font-size:.9rem}
+.cm-bar{display:none;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#1f2622;color:#fff;border-radius:16px;padding:12px;font-weight:800;font-size:1.1rem}
+.cm-bar select,.cm-bar input{font:inherit;font-weight:800;border-radius:10px;border:0;padding:6px 10px;color:#1f2622;background:#fff}
+.cm-bar input{width:6.5ch;font-size:1.8rem;letter-spacing:.2em;text-align:center}
+.cm-bar button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;background:#f2b705;color:#1f2622;cursor:pointer}
+.cm-bar .cm-msg{width:100%;text-align:center;font-size:.9rem;color:#ffd2d2;min-height:1.2em}
+body.cm-tablet .cm-bar{display:flex}
+body.cm-tablet .tools,body.cm-tablet #nextBtn,body.cm-tablet #revealBtn,body.cm-tablet #round,body.cm-tablet .score,body.cm-tablet .foot,body.cm-tablet details.settings,body.cm-tablet .chart,body.cm-tablet .cm-code{display:none!important}
+body.cm-tablet .team:not(.cm-mine){display:none!important}
+body.cm-tablet .arena{grid-template-columns:1fr!important}
+body.cm-wait .stage,body.cm-wait .arena{display:none!important}
+.cm-verdict{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));border-radius:18px;padding:16px;text-align:center;color:#fff;font-weight:800;font-size:1.8rem;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cm-verdict.ok{background:#1e9a5a}.cm-verdict.no{background:#c9303f}
+.cm-verdict small{display:block;font-size:1rem;font-weight:600}
+.cm-verdict button{margin-top:8px;font:inherit;font-size:1rem;font-weight:800;border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#1f2622;cursor:pointer}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="online.js"></script>
+<script>
+const thermo=(lvl,col,ice)=>`<svg viewBox="0 0 24 48" aria-hidden="true"><rect x="8" y="3" width="8" height="34" rx="4" fill="#fff" stroke="#1d2b3a" stroke-width="2"/><rect x="10" y="${35-lvl}" width="4" height="${lvl}" fill="${col}"/><circle cx="12" cy="40" r="6" fill="${col}" stroke="#1d2b3a" stroke-width="2"/>${ice?'<path d="M2 8h6M5 5v6M3 6l4 4M7 6l-4 4" stroke="#2a7bd4" stroke-width="1.4"/>':''}</svg>`;
+
+const NUMS=[["sixteen",16],["seventeen",17],["eighteen",18],["nineteen",19],["twenty",20]].map(([en,n])=>({en,n}));
+const JOBS=[
+  {en:"driver",zh:"司機",pic:"🚕"},
+  {en:"doctor",zh:"醫生",pic:"🩺"},
+  {en:"nurse",zh:"護理師",pic:"💉"},
+  {en:"teacher",zh:"老師",pic:"🧑‍🏫"},
+  {en:"cook",zh:"廚師",pic:"🧑‍🍳"},
+  {en:"farmer",zh:"農夫",pic:"🧑‍🌾"},
+  {en:"student",zh:"學生",pic:"🎒"},
+  {en:"police officer",zh:"警察",pic:"👮"}
+];
+const SKY=[
+  {en:"sunny",zh:"晴朗的",pic:"☀️"},
+  {en:"rainy",zh:"下雨的",pic:"🌧️"},
+  {en:"cloudy",zh:"多雲的",pic:"☁️"},
+  {en:"windy",zh:"颳風的",pic:"🌬️"}
+];
+const TEMP=[
+  {en:"hot",zh:"熱的",pic:thermo(32,"#d6342b")},
+  {en:"warm",zh:"溫暖的",pic:thermo(22,"#f08a24")},
+  {en:"cool",zh:"涼爽的",pic:thermo(12,"#4fb3d9")},
+  {en:"cold",zh:"冷的",pic:thermo(4,"#2a7bd4",true)}
+];
+const FEEL=[
+  {en:"angry",zh:"生氣的",pic:"😠"},
+  {en:"happy",zh:"快樂的",pic:"😄"},
+  {en:"sad",zh:"難過的",pic:"😢"},
+  {en:"tired",zh:"累的",pic:"😪"},
+  {en:"full",zh:"飽的",pic:"😌🍽️"},
+  {en:"hungry",zh:"餓的",pic:"🤤🍔"},
+  {en:"thirsty",zh:"口渴的",pic:"😫🥤"}
+];
+const PHRASES=[
+  {en:"Watch out!",zh:"小心！",scenes:[["⚽💨","球飛過來了！"],["🚗💨","車子開過來了！"],["🍌","地上有香蕉皮！"]]},
+  {en:"Are you OK?",zh:"你還好嗎？",scenes:[["🤕","同學跌倒了。"],["😢","朋友在哭。"],["🤒","同學看起來不舒服。"]]},
+  {en:"I have an idea.",zh:"我有個主意。",scenes:[["💡","你想到一個好方法。"],["🤔💡","大家不知道怎麼辦，你想到了！"]]},
+  {en:"Let's have fun!",zh:"我們玩得開心點吧！",scenes:[["🎉","派對開始囉！"],["🎈🎠","到遊樂園了！"],["🏖️","大家一起去海邊！"]]}
+];
+const TEAMS=[
+  {id:"A",name:"Team A",c:"var(--tA)",soft:"var(--tA-soft)"},
+  {id:"B",name:"Team B",c:"var(--tB)",soft:"var(--tB-soft)"},
+  {id:"C",name:"Team C",c:"var(--tC)",soft:"var(--tC-soft)"},
+  {id:"D",name:"Team D",c:"var(--tD)",soft:"var(--tD-soft)"}
+];
+
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const U=t=>`<span class="u">${t}</span>`;
+const PRON=[{s:"he",S:"He"},{s:"she",S:"She"}];
+const cardHTML=it=>`<span class="pic" aria-hidden="true">${it.pic}</span><span class="en">${it.en}</span><span class="zh">${it.zh}</span>`;
+
+let st={mode:"mix",teams:2,score:{A:0,B:0,C:0,D:0},round:0,cur:null,done:{},order:0,lastKey:""};
+
+// person table (I / you / he / she / we / they) with the verb forms each unit uses
+const PU=[
+  {s:"I",S:"I",be:"am",Be:"Am",c:"I am",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"my",Poss:"My",zh:"我",neg:"I am not",emo:"🙋"},
+  {s:"you",S:"You",be:"are",Be:"Are",c:"You are",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"your",Poss:"Your",zh:"你",neg:"you are not",emo:"👉"},
+  {s:"he",S:"He",be:"is",Be:"Is",c:"He is",Do:"Does",do:"does",dont:"does not",has:"has",go:"goes",poss:"his",Poss:"His",zh:"他",neg:"he is not",emo:"👦"},
+  {s:"she",S:"She",be:"is",Be:"Is",c:"She is",Do:"Does",do:"does",dont:"does not",has:"has",go:"goes",poss:"her",Poss:"Her",zh:"她",neg:"she is not",emo:"👧"},
+  {s:"we",S:"We",be:"are",Be:"Are",c:"We are",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"our",Poss:"Our",zh:"我們",neg:"we are not",emo:"🙋‍♂️🙋‍♀️"},
+  {s:"they",S:"They",be:"are",Be:"Are",c:"They are",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"their",Poss:"Their",zh:"他們",neg:"they are not",emo:"👦👧"}];
+const quPick=()=>pick(PU.filter(p=>["you","he","she","they"].includes(p.s)));
+const ansU=p=>p.s==="you"?PU[0]:p;
+const clU=p=>p.s==="I"?"I am":p.c.toLowerCase();
+const GENDER_U={Abu:"he",Edison:"he",Rocky:"he",Teddy:"he",Amber:"she",Mia:"she"};
+
+function makeRound(){
+  const type = st.mode==="mix" ? pick(["num","job","weather","weather","feel","feel","phrase"]) :
+               st.mode==="starter" ? pick(["num","job"]) : st.mode;
+  if(type==="num"){
+    const t=pick(NUMS), dir=Math.random()<.5;
+    if(dir) return {type,key:"n"+t.n,answer:String(t.n),hide:true,scene:`🔢<span class="cap">聽一聽</span>`,
+      task:"聽英文數字，選出正確的阿拉伯數字。",q:"Listen!",a:`${U(t.en)} = ${t.n}`,say:t.en,
+      groups:[{cols:5,items:NUMS.map(x=>({key:String(x.n),html:`<span class="digit">${x.n}</span>`}))}]};
+    return {type,key:"w"+t.n,answer:t.en,hide:true,scene:`<span class="bignum">${t.n}</span>`,
+      task:"看數字，選出正確的英文。",q:`What number is it?`,a:`${t.n} = ${U(t.en)}`,say:t.en,
+      groups:[{cols:3,items:NUMS.map(x=>({key:x.en,html:`<span class="en">${x.en}</span>`}))}]};
+  }
+  if(type==="job"){
+    const p=quPick(), a=ansU(p), real=pick(JOBS), yes=Math.random()<.5, pl=p.s==="they";
+    const asked = yes?real:pick(JOBS.filter(j=>j!==real)), n=j=>pl?j.en+"s":"a "+j.en;
+    return {type,key:"j"+p.s+asked.en+real.en,answer:real.en,yes,scene:`🧑‍💼<span class="cap">${p.zh}的職業？</span>`,
+      task:`聽問句和回答，選出<strong>${a.zh}的職業</strong>。`,
+      q:`${p.Be} ${p.s} ${U(n(asked))}?`,
+      a: yes?`Yes, ${a.s} ${a.be}.`:`No, ${clU(a)} not. <span class="then">${a.c} ${U(n(real))}.</span>`,
+      groups:[{cols:4,items:JOBS.map(x=>({key:x.en,html:cardHTML(x)}))}]};
+  }
+  if(type==="weather"){
+    const s=pick(SKY), t=pick(TEMP);
+    return {type,key:"we"+s.en+t.en,answer:s.en+"|"+t.en,two:true,scene:"🌈<span class=\"cap\">今天天氣？</span>",
+      task:"聽回答，選出<strong>天空</strong>和<strong>溫度</strong>各一張卡。",
+      q:"How is the weather?", a:`It is ${U(s.en)}. It is ${U(t.en)}.`,
+      groups:[{label:"天空 sky",cols:4,items:SKY.map(x=>({key:x.en,html:cardHTML(x)}))},
+              {label:"溫度 temperature",cols:4,items:TEMP.map(x=>({key:x.en,html:cardHTML(x)}))}]};
+  }
+  if(type==="feel"){
+    const p=quPick(), a=ansU(p), real=pick(FEEL), yes=Math.random()<.5, asked= yes?real:pick(FEEL.filter(f=>f!==real));
+    const q=`${p.Be} ${p.s} ${U(asked.en)}?`;
+    const ans= yes?`Yes, ${a.s} ${a.be}.`:`No, ${a.neg}. <span class="then">${a.c} ${U(real.en)}.</span>`;
+    return {type,key:"f"+p.s+asked.en+real.en,answer:real.en,yes,scene:`💭<span class="cap">${p.zh}感覺如何？</span>`,
+      task:`聽問句和回答，選出<strong>${a.zh}真正的感覺</strong>。`,q,a:ans,
+      groups:[{cols:4,items:FEEL.map(x=>({key:x.en,html:cardHTML(x)}))}]};
+  }
+  const ph=pick(PHRASES), sc=pick(ph.scenes);
+  return {type,key:"p"+sc[1],answer:ph.en,hide:true,noQ:true,scene:`${sc[0]}<span class="cap">${sc[1]}</span>`,
+    task:"看情境，這時候應該說哪一句？",q:"",a:ph.en,say:ph.en,
+    groups:[{cols:2,items:PHRASES.map(x=>({key:x.en,html:`<span class="phrase">${x.en}</span><span class="zh">${x.zh}</span>`}))}]};
+}
+
+function buildBoards(){
+  const arena=document.getElementById("arena"); arena.innerHTML="";
+  TEAMS.slice(0,st.teams).forEach(T=>{
+    const d=document.createElement("div");
+    d.className="team"; d.id="team"+T.id; d.style.setProperty("--c",T.c); d.style.setProperty("--soft",T.soft);
+    d.innerHTML=`<div class="thead"><div><div class="tname">${T.name}</div><div class="status" id="st${T.id}"></div></div>
+      <div class="score"><button class="mini" data-d="-1" aria-label="${T.name} 減一分">−</button><span class="num" id="sc${T.id}">${st.score[T.id]}</span><button class="mini" data-d="1" aria-label="${T.name} 加一分">+</button></div></div>`;
+    d.querySelectorAll(".mini").forEach(m=>m.onclick=()=>{st.score[T.id]=Math.max(0,st.score[T.id]+Number(m.dataset.d));bump(T.id);});
+    const picked={};
+    st.cur.groups.forEach((g,gi)=>{
+      if(g.label){const l=document.createElement("div");l.className="rowlab";l.textContent=g.label;d.appendChild(l);}
+      const grid=document.createElement("div"); grid.className="grid"; grid.style.setProperty("--cols",g.cols);
+      shuffle(g.items).forEach(it=>{
+        const b=document.createElement("button"); b.className="card"; b.dataset.k=it.key; b.dataset.g=gi;
+        b.id=`c${T.id}-${gi}-${it.key.replace(/\W/g,"_")}`; b.innerHTML=it.html;
+        b.onclick=()=>{
+          if(st.done[T.id]) return;
+          if(st.cur.two){
+            d.querySelectorAll(`.card[data-g="${gi}"]`).forEach(c=>c.classList.remove("sel"));
+            b.classList.add("sel"); picked[gi]=b;
+            if(picked[0]&&picked[1]) finish(T.id,[picked[0],picked[1]]);
+          } else finish(T.id,[b]);
+        };
+        grid.appendChild(b);
+      });
+      d.appendChild(grid);
+    });
+    arena.appendChild(d);
+  });
+}
+
+function finish(id,btns){
+  st.done[id]=true;
+  const team=document.getElementById("team"+id), s=document.getElementById("st"+id);
+  team.classList.add("locked");
+  team.querySelectorAll(".card").forEach(c=>{c.disabled=true;c.classList.remove("sel");});
+  const keys=st.cur.answer.split("|");
+  const ok = btns.every((b,i)=>b.dataset.k===keys[i]);
+  btns.forEach((b,i)=>b.classList.add(b.dataset.k===keys[i]?"right":"wrong"));
+  keys.forEach((k,gi)=>{const r=team.querySelector(`.card[data-g="${gi}"][data-k="${CSS.escape(k)}"]`); if(r) r.classList.add("right");});
+  if(ok){
+    st.order++; const pts=st.order===1?2:1; st.score[id]+=pts; bump(id);
+    if(st.order===1) team.classList.add("won");
+    s.textContent= st.order===1?"✔ 最快答對！+2":"✔ 答對 +1";
+  }else{
+    btns.forEach(b=>{ if(b.classList.contains("wrong")) b.classList.add("shake"); });
+    s.textContent="✘ 答錯了";
+  }
+  if(TEAMS.slice(0,st.teams).every(t=>st.done[t.id])) setHidden(false);
+}
+
+function setHidden(h){ stage.classList.toggle("ans-hidden",h); rv.textContent=h?"顯示回答":"遮住回答"; }
+
+function newRound(auto){
+  let r; do{ r=makeRound(); }while(r.key===st.lastKey);
+  st.lastKey=r.key; st.cur=r; st.round++; st.done={}; st.order=0;
+  document.getElementById("round").textContent="Round "+st.round;
+  document.getElementById("scene").innerHTML=r.scene;
+  document.getElementById("task").innerHTML=r.task;
+  document.getElementById("qLine").hidden=!!r.noQ;
+  document.getElementById("q").innerHTML=r.q;
+  const a=document.getElementById("a"); a.className="a"+(r.yes===false?" no":""); a.innerHTML=r.a;
+  setHidden(!!r.hide);
+  buildBoards();
+  if(auto && r.type==="num" && r.groups[0].cols===5) speak();
+}
+
+function bump(id){const n=document.getElementById("sc"+id); if(!n) return; n.textContent=st.score[id]; n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop");}
+function speak(){
+  try{ const s=window.speechSynthesis; if(!s||!st.cur) return; s.cancel();
+    const r=st.cur, parts=[];
+    if(r.say){ if(r.type!=="phrase" || !stage.classList.contains("ans-hidden")) parts.push(r.say); }
+    else { parts.push(document.getElementById("q").textContent, document.getElementById("a").textContent); }
+    parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang="en-US";u.rate=.85;s.speak(u);});
+  }catch(e){}
+}
+function segBind(id,attr,fn){const box=document.getElementById(id);box.querySelectorAll("button").forEach(b=>b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(b.getAttribute(attr));});}
+
+const stage=document.getElementById("stage"), rv=document.getElementById("revealBtn");
+rv.onclick=()=>setHidden(!stage.classList.contains("ans-hidden"));
+document.getElementById("speakBtn").onclick=speak;
+document.getElementById("nextBtn").onclick=()=>newRound(true);
+document.getElementById("zhBtn").onclick=e=>{const h=document.getElementById("app").classList.toggle("hidezh");e.target.textContent=h?"顯示中文":"隱藏中文";};
+document.getElementById("resetBtn").onclick=()=>{Object.keys(st.score).forEach(k=>{st.score[k]=0;bump(k);});};
+segBind("modeSeg","data-mode",v=>{st.mode=v;newRound(true);});
+segBind("teamSeg","data-n",v=>{st.teams=Number(v);newRound(false);});
+newRound(false);
+
+// ---------- question-code mode: a 4-digit code reproduces this round on any tablet, offline, no sign-in ----------
+(function(){
+  const A={M:[...document.querySelectorAll("#modeSeg [data-mode]")].map(b=>b.dataset.mode),get combos(){return this.M.length},getCombo(){return Math.max(0,this.M.indexOf(st.mode))},setCombo(i){st.mode=this.M[i]},getKey:()=>st.lastKey,setKey:v=>{st.lastKey=v},getRound:()=>st.round,setRound:v=>{st.round=v;document.getElementById("round").textContent="Round "+v;},teams:["A","B","C","D"],setTeamsMax:()=>{st.teams=4}};
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function withSeed(seed,fn){const o=Math.random;Math.random=mulberry32(Math.imul(seed,2654435761)>>>0);try{return fn();}finally{Math.random=o;}}
+  const NC=Math.max(1,A.combos), K=Math.floor(9000/NC);
+  const encode=(c,s)=>1000+c*K+s;
+  const orig=newRound;
+  const run=(code,args)=>{ if(A.prep) A.prep(); withSeed(code,()=>orig.apply(null,args)); };
+  OL.codeGame({id:"wmshow",A,encode,K,run,orig,setNewRound:fn=>{newRound=fn;}});
+})();
+</script>
+
+</body></html>

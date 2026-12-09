@@ -1,0 +1,283 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Subject Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Layout: question strip on top, two team boards side by side (stacked on phones). Single bright classroom theme by choice. */
+:root{
+  color-scheme: light;
+  --bg:#eef3f8; --ink:#1d2a3a; --muted:#5d6b7c; --card:#ffffff; --line:#d6dfea;
+  --red:#d6283a; --red-soft:#fde6e8; --blue:#1f6fd1; --blue-soft:#e2eefd;
+  --gold:#f2b705; --good:#1e9a5a; --bad:#c9303f;
+  --display:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","Baloo 2",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px}
+.wrap{max-width:1400px;margin:0 auto;padding-inline:16px;padding-block:14px 24px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.flag{width:44px;height:28px;border-radius:4px;background:linear-gradient(90deg,var(--red) 25%,var(--card) 25% 75%,var(--red) 75%);display:grid;place-items:center;color:var(--red);font-size:16px;border:1px solid var(--line)}
+.brand h1{margin:0;font-family:var(--display);font-size:1.5rem;font-weight:800;line-height:1}
+.brand small{display:block;color:var(--muted);font-size:.85rem;font-weight:500}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer}
+.btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.95rem}
+.btn.primary{background:var(--ink);color:var(--card)}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.card:focus-visible,.mini:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.stage{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center}
+.lines{display:flex;flex-direction:column;gap:10px;min-width:0}
+.line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tag{font-family:var(--display);font-weight:800;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 10px;border-radius:6px;background:var(--bg);color:var(--muted);flex:none}
+.q{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,3.2vw,2.6rem);line-height:1.15}
+.a{font-family:var(--display);font-weight:700;font-size:clamp(1.35rem,2.8vw,2.2rem);line-height:1.15;color:var(--good)}
+.a.no{color:var(--bad)}
+.a .then{color:var(--ink)}
+.u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--gold)}
+.ans-hidden .a{filter:blur(12px);user-select:none}
+.side{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.round{font-family:var(--display);font-weight:800;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.task{color:var(--muted);font-size:.95rem;grid-column:1/-1;margin:0}
+
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.team{border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;border:3px solid transparent;transition:border-color .2s}
+.team.red{background:var(--red-soft)} .team.blue{background:var(--blue-soft)}
+.team.won.red{border-color:var(--red)} .team.won.blue{border-color:var(--blue)}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tname{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1}
+.red .tname{color:var(--red)} .blue .tname{color:var(--blue)}
+.status{font-weight:700;font-size:.95rem;min-height:1.4em}
+.score{display:flex;align-items:center;gap:8px}
+.num{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.red .num{color:var(--red)} .blue .num{color:var(--blue)}
+.mini{width:34px;height:34px;border-radius:50%;border:2px solid currentColor;background:var(--card);font-weight:800;font-size:1.1rem;line-height:1}
+.red .mini{color:var(--red)} .blue .mini{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);transition:transform .12s,border-color .12s,opacity .2s}
+.card:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ink)}
+.card svg{width:min(70px,100%);height:auto;aspect-ratio:1}
+.card .en{font-family:var(--display);font-weight:800;font-size:clamp(.9rem,1.5vw,1.2rem);line-height:1.1;text-align:center}
+.card .zh{font-size:.8rem;color:var(--muted);font-weight:500}
+.hidezh .card .zh{display:none}
+.card:disabled{cursor:default}
+.card.right{border-color:var(--good);background:#e4f6ec;transform:scale(1.04)}
+.card.wrong{border-color:var(--bad);background:#fde6e8;opacity:.75}
+.locked .card:not(.right):not(.wrong){opacity:.45}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.foot{color:var(--muted);font-size:.85rem;text-align:center}
+
+@media (max-width:820px){
+  .arena{grid-template-columns:1fr}
+  .stage{grid-template-columns:1fr}
+  .side{flex-direction:row;flex-wrap:wrap}
+}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div class="brand">
+      <div class="flag" aria-hidden="true">✦</div>
+      <div><h1>Do You Have PE Class on Monday?</h1><small>Unit 2 · 課表問答搶分賽</small></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="zhBtn">隱藏中文</button>
+      <button class="btn" id="resetBtn">分數歸零</button>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <p class="task">聽問句和回答，選出<strong>真正上的是哪一科</strong>。各隊每題只有一次機會，先答對的隊伍多拿 1 分。</p>
+    <div class="lines">
+      <div class="line"><span class="tag">Q</span><span class="q" id="q"></span></div>
+      <div class="line"><span class="tag">A</span><span class="a" id="a"></span></div>
+    </div>
+    <div class="side">
+      <div class="round" id="round">Round 1</div>
+      <button class="btn" id="speakBtn">🔊 唸題目</button>
+      <button class="btn" id="revealBtn">顯示回答</button>
+      <button class="btn primary" id="nextBtn">下一題 ▶</button>
+    </div>
+  </section>
+
+  <section class="arena">
+    <div class="team red" id="teamA">
+      <div class="thead">
+        <div><div class="tname">Team A</div><div class="status" id="stA"></div></div>
+        <div class="score"><button class="mini" data-t="A" data-d="-1" aria-label="Team A 減一分">−</button><span class="num" id="scA">0</span><button class="mini" data-t="A" data-d="1" aria-label="Team A 加一分">+</button></div>
+      </div>
+      <div class="grid" id="gridA"></div>
+    </div>
+    <div class="team blue" id="teamB">
+      <div class="thead">
+        <div><div class="tname">Team B</div><div class="status" id="stB"></div></div>
+        <div class="score"><button class="mini" data-t="B" data-d="-1" aria-label="Team B 減一分">−</button><span class="num" id="scB">0</span><button class="mini" data-t="B" data-d="1" aria-label="Team B 加一分">+</button></div>
+      </div>
+      <div class="grid" id="gridB"></div>
+    </div>
+  </section>
+  <p class="foot">句型：Do you have ___ class on ___? Yes, I do. / No, I do not. · Does he / she have ___ class on ___? Yes, he / she does. / No, he / she does not.</p>
+</div>
+
+<style>
+/* question-code mode (offline tablets) — fixed colours so it reads on every game's theme */
+.cm-code{display:flex;flex-direction:column;align-items:center;gap:2px;background:#1f2622;color:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:.85rem;text-align:center}
+.cm-code b{font-family:"Baloo 2",system-ui,sans-serif;font-size:2.2rem;letter-spacing:.18em;color:#f2b705;line-height:1}
+.cm-code small{font-weight:600;color:#cfd8d2;font-size:.7rem}
+.cm-qrbtn{border:2px solid #1f2622;background:#f2b705;color:#1f2622;border-radius:999px;padding:8px 14px;font-weight:800;font:inherit;font-weight:800;cursor:pointer}
+.cm-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.cm-pop .box{background:#fff;color:#1f2622;border-radius:18px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.cm-pop #cmQRbox{width:220px;height:220px;display:grid;place-items:center}
+.cm-pop #cmQRbox svg{width:100%;height:100%}
+.cm-pop code{font-size:.75rem;word-break:break-all;color:#555}
+.cm-pop p{margin:0;font-size:.9rem}
+.cm-bar{display:none;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#1f2622;color:#fff;border-radius:16px;padding:12px;font-weight:800;font-size:1.1rem}
+.cm-bar select,.cm-bar input{font:inherit;font-weight:800;border-radius:10px;border:0;padding:6px 10px;color:#1f2622;background:#fff}
+.cm-bar input{width:6.5ch;font-size:1.8rem;letter-spacing:.2em;text-align:center}
+.cm-bar button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;background:#f2b705;color:#1f2622;cursor:pointer}
+.cm-bar .cm-msg{width:100%;text-align:center;font-size:.9rem;color:#ffd2d2;min-height:1.2em}
+body.cm-tablet .cm-bar{display:flex}
+body.cm-tablet .tools,body.cm-tablet #nextBtn,body.cm-tablet #revealBtn,body.cm-tablet #round,body.cm-tablet .score,body.cm-tablet .foot,body.cm-tablet details.settings,body.cm-tablet .chart,body.cm-tablet .cm-code{display:none!important}
+body.cm-tablet .team:not(.cm-mine){display:none!important}
+body.cm-tablet .arena{grid-template-columns:1fr!important}
+body.cm-wait .stage,body.cm-wait .arena{display:none!important}
+.cm-verdict{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));border-radius:18px;padding:16px;text-align:center;color:#fff;font-weight:800;font-size:1.8rem;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cm-verdict.ok{background:#1e9a5a}.cm-verdict.no{background:#c9303f}
+.cm-verdict small{display:block;font-size:1rem;font-weight:600}
+.cm-verdict button{margin-top:8px;font:inherit;font-size:1rem;font-weight:800;border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#1f2622;cursor:pointer}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="online.js"></script>
+<script>
+const ICON = {
+  art:`<svg viewBox="0 0 64 64"><path d="M32 6C17 6 6 17 6 31c0 12 9 15 15 13 5-2 8 1 7 6-1 6 3 8 8 8 15 0 22-12 22-26C58 17 47 6 32 6z" fill="#f6d9a8" stroke="#a5763a" stroke-width="2"/><circle cx="20" cy="24" r="5" fill="#e23b4e"/><circle cx="33" cy="16" r="5" fill="#f2b705"/><circle cx="46" cy="24" r="5" fill="#1f6fd1"/><circle cx="46" cy="39" r="5" fill="#1e9a5a"/></svg>`,
+  Chinese:`<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="6" fill="#fff4dc" stroke="#c9303f" stroke-width="3"/><text x="32" y="45" text-anchor="middle" font-size="34" font-weight="900" fill="#c9303f" font-family="Noto Sans TC,sans-serif">中</text></svg>`,
+  English:`<svg viewBox="0 0 64 64"><rect x="6" y="12" width="52" height="40" rx="6" fill="#e2eefd" stroke="#1f6fd1" stroke-width="3"/><text x="32" y="42" text-anchor="middle" font-size="24" font-weight="800" fill="#1f6fd1" font-family="Baloo 2,sans-serif">ABC</text></svg>`,
+  math:`<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="8" fill="#e9f7ef" stroke="#1e9a5a" stroke-width="3"/><path d="M20 22h10M25 17v10M36 22h10M18 42h12M38 38l6 8M44 38l-6 8" stroke="#1e9a5a" stroke-width="4" stroke-linecap="round"/></svg>`,
+  music:`<svg viewBox="0 0 64 64"><path d="M24 46V14l26-6v32" fill="none" stroke="#7b3fc4" stroke-width="4" stroke-linejoin="round"/><ellipse cx="18" cy="47" rx="8" ry="6" fill="#7b3fc4"/><ellipse cx="44" cy="41" rx="8" ry="6" fill="#7b3fc4"/></svg>`,
+  PE:`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#1d2a3a" stroke-width="3"/><path d="M32 22l9 7-3 11H26l-3-11z" fill="#1d2a3a"/><path d="M32 8v14M41 29l14-5M38 40l8 12M26 40l-8 12M23 29L9 24" stroke="#1d2a3a" stroke-width="2"/></svg>`,
+  science:`<svg viewBox="0 0 64 64"><path d="M26 8h12M28 8v18L14 50a4 4 0 0 0 4 6h28a4 4 0 0 0 4-6L36 26V8" fill="#e6f8fb" stroke="#0e8aa0" stroke-width="3" stroke-linejoin="round"/><path d="M19 42h26l5 8a4 4 0 0 1-4 6H18a4 4 0 0 1-4-6z" fill="#3fc1d6"/><circle cx="30" cy="36" r="2.5" fill="#3fc1d6"/><circle cx="36" cy="30" r="2" fill="#3fc1d6"/></svg>`,
+  "social studies":`<svg viewBox="0 0 64 64"><circle cx="32" cy="30" r="22" fill="#cfe8ff" stroke="#1f6fd1" stroke-width="3"/><path d="M18 20c6 0 8 4 6 8s4 6 2 10-6 2-8-2M38 12c2 6 8 4 10 10s-4 8-2 14" fill="#7fc97f" stroke="#1e9a5a" stroke-width="2"/><path d="M24 56h16M32 52v4" stroke="#1d2a3a" stroke-width="3" stroke-linecap="round"/></svg>`
+};
+const SUBJ = [
+  {en:"art",zh:"美術"},{en:"Chinese",zh:"國語"},{en:"English",zh:"英語"},{en:"math",zh:"數學"},
+  {en:"music",zh:"音樂"},{en:"PE",zh:"體育"},{en:"science",zh:"自然"},{en:"social studies",zh:"社會"}
+];
+const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+const WHO = [
+  {q:"you", ans:"I", aux:"Do", yes:"Yes, I do.", no:"No, I do not.", have:"have"},
+  {q:"he",  ans:"He", aux:"Does", yes:"Yes, he does.", no:"No, he does not.", have:"has"},
+  {q:"she", ans:"She", aux:"Does", yes:"Yes, she does.", no:"No, she does not.", have:"has"},
+  {q:"they", ans:"They", aux:"Do", yes:"Yes, they do.", no:"No, they do not.", have:"have"},
+  {q:"we", ans:"We", aux:"Do", yes:"Yes, we do.", no:"No, we do not.", have:"have"}
+];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+let S = {A:0,B:0}, round=0, cur=null, done={A:false,B:false}, firstWin=null, lastKey="";
+
+// person table (I / you / he / she / we / they) with the verb forms each unit uses
+const PU=[
+  {s:"I",S:"I",be:"am",Be:"Am",c:"I am",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"my",Poss:"My",zh:"我",neg:"I am not",emo:"🙋"},
+  {s:"you",S:"You",be:"are",Be:"Are",c:"You are",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"your",Poss:"Your",zh:"你",neg:"you are not",emo:"👉"},
+  {s:"he",S:"He",be:"is",Be:"Is",c:"He is",Do:"Does",do:"does",dont:"does not",has:"has",go:"goes",poss:"his",Poss:"His",zh:"他",neg:"he is not",emo:"👦"},
+  {s:"she",S:"She",be:"is",Be:"Is",c:"She is",Do:"Does",do:"does",dont:"does not",has:"has",go:"goes",poss:"her",Poss:"Her",zh:"她",neg:"she is not",emo:"👧"},
+  {s:"we",S:"We",be:"are",Be:"Are",c:"We are",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"our",Poss:"Our",zh:"我們",neg:"we are not",emo:"🙋‍♂️🙋‍♀️"},
+  {s:"they",S:"They",be:"are",Be:"Are",c:"They are",Do:"Do",do:"do",dont:"do not",has:"have",go:"go",poss:"their",Poss:"Their",zh:"他們",neg:"they are not",emo:"👦👧"}];
+const quPick=()=>pick(PU.filter(p=>["you","he","she","they"].includes(p.s)));
+const ansU=p=>p.s==="you"?PU[0]:p;
+const clU=p=>p.s==="I"?"I am":p.c.toLowerCase();
+const GENDER_U={Abu:"he",Edison:"he",Rocky:"he",Teddy:"he",Amber:"she",Mia:"she"};
+
+function newRound(){
+  let w,day,asked,yes,real,key;
+  do{ w=pick(WHO); day=pick(DAYS); asked=pick(SUBJ).en; yes=Math.random()<.5;
+      real = yes ? asked : pick(SUBJ.filter(s=>s.en!==asked)).en; key=w.q+day+asked+yes; } while(key===lastKey);
+  lastKey=key;
+  cur={w,day,asked,yes,real};
+  round++; done={A:false,B:false}; firstWin=null;
+  document.getElementById("round").textContent="Round "+round;
+  document.getElementById("q").innerHTML =
+    `${w.aux} ${w.q} have <span class="u">${asked}</span> class on <span class="u">${day}</span>?`;
+  const a=document.getElementById("a");
+  a.className="a"+(yes?"":" no");
+  a.innerHTML = yes ? `${w.yes}` :
+    `${w.no} <span class="then">${w.ans} ${w.have} <span class="u">${real}</span> class on ${day}.</span>`;
+  ["A","B"].forEach(t=>{
+    const g=document.getElementById("grid"+t); g.innerHTML="";
+    document.getElementById("team"+t).classList.remove("won","locked");
+    document.getElementById("st"+t).textContent="";
+    shuffle(SUBJ).forEach(s=>{
+      const b=document.createElement("button");
+      b.className="card"; b.dataset.s=s.en; b.id=`c${t}-${s.en.replace(" ","_")}`;
+      b.innerHTML=ICON[s.en]+`<span class="en">${s.en}</span><span class="zh">${s.zh}</span>`;
+      b.onclick=()=>choose(t,b);
+      g.appendChild(b);
+    });
+  });
+}
+
+function choose(t,b){
+  if(done[t]) return;
+  done[t]=true;
+  const team=document.getElementById("team"+t), st=document.getElementById("st"+t);
+  team.classList.add("locked");
+  team.querySelectorAll(".card").forEach(c=>c.disabled=true);
+  if(b.dataset.s===cur.real){
+    b.classList.add("right");
+    if(!firstWin){ firstWin=t; S[t]+=1; bump(t); team.classList.add("won"); st.textContent="✔ 答對！+1"; }
+    else st.textContent="✔ 答對，但慢了一步";
+  }else{
+    b.classList.add("wrong","shake");
+    st.textContent="✘ 答錯了";
+    const right=team.querySelector(`.card[data-s="${cur.real}"]`);
+    if(right) right.classList.add("right");
+  }
+  if(done.A&&done.B) document.getElementById("stage").classList.remove("ans-hidden");
+}
+
+function bump(t){
+  const n=document.getElementById("sc"+t); n.textContent=S[t];
+  n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop");
+}
+
+function speak(){
+  try{
+    const synth=window.speechSynthesis; if(!synth) return;
+    synth.cancel();
+    const q=document.getElementById("q").textContent, a=document.getElementById("a").textContent;
+    [q,a].forEach(txt=>{ const u=new SpeechSynthesisUtterance(txt); u.lang="en-US"; u.rate=.85; synth.speak(u); });
+  }catch(e){}
+}
+
+document.getElementById("nextBtn").onclick=()=>newRound();
+document.getElementById("speakBtn").onclick=speak;
+const stage=document.getElementById("stage"), rv=document.getElementById("revealBtn");
+rv.onclick=()=>{ const h=stage.classList.toggle("ans-hidden"); rv.textContent=h?"顯示回答":"遮住回答"; };
+stage.classList.remove("ans-hidden"); rv.textContent="遮住回答";
+document.getElementById("zhBtn").onclick=e=>{ const h=document.getElementById("app").classList.toggle("hidezh"); e.target.textContent=h?"顯示中文":"隱藏中文"; };
+document.getElementById("resetBtn").onclick=()=>{ S={A:0,B:0}; bump("A"); bump("B"); };
+document.querySelectorAll(".mini").forEach(m=>m.onclick=()=>{ const t=m.dataset.t; S[t]=Math.max(0,S[t]+Number(m.dataset.d)); bump(t); });
+newRound();
+
+// ---------- question-code mode: a 4-digit code reproduces this round on any tablet, offline, no sign-in ----------
+(function(){
+  const A={combos:1,getCombo:()=>0,setCombo:()=>{},getKey:()=>lastKey,setKey:v=>{lastKey=v},getRound:()=>round,setRound:v=>{round=v;document.getElementById("round").textContent="Round "+v;},teams:["A","B"]};
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function withSeed(seed,fn){const o=Math.random;Math.random=mulberry32(Math.imul(seed,2654435761)>>>0);try{return fn();}finally{Math.random=o;}}
+  const NC=Math.max(1,A.combos), K=Math.floor(9000/NC);
+  const encode=(c,s)=>1000+c*K+s;
+  const orig=newRound;
+  const run=(code,args)=>{ if(A.prep) A.prep(); withSeed(code,()=>orig.apply(null,args)); };
+  OL.codeGame({id:"subj",A,encode,K,run,orig,setNewRound:fn=>{newRound=fn;}});
+})();
+</script>
+
+</body></html>
