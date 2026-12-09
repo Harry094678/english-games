@@ -306,7 +306,7 @@ function teacher(){
     </aside>
   </div>`;
 
-  let db=normDb(store.get("aq-db")), room=store.get("aq-room-"+GAME.id), F=null, D={}, busy=false;
+  let db=normDb(store.get("aq-db"))||normDb("https://shinshing-english-default-rtdb.asia-southeast1.firebasedatabase.app"), room=store.get("aq-room-"+GAME.id), F=null, D={}, busy=false;
   const modeSeg=$("modeSeg");
   GAME.modes.forEach(([m,l])=>{const b=document.createElement("button");b.textContent=l;b.dataset.m=m;b.onclick=()=>{if(F)F.patch("meta",{mode:m}).catch(showErr);};modeSeg.appendChild(b);});
 

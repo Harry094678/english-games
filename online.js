@@ -135,7 +135,7 @@ OL.teamResults=(D,n)=>{const R=D.roster||{},A=(D.answers&&D.answers["r"+n])||{};
 /* ======================= TEACHER ======================= */
 function teacher(cfg){
   addCSS();
-  let db=normDb(store.get("aq-db")),room=store.get("aq-room-"+cfg.id),F=null,D={};
+  let db=normDb(store.get("aq-db"))||normDb("https://shinshing-english-default-rtdb.asia-southeast1.firebasedatabase.app"),room=store.get("aq-room-"+cfg.id),F=null,D={};
   let tools=cfg.floatTools?null:document.querySelector(cfg.toolsSel||".tools");
   if(!tools){tools=document.createElement("div");tools.id="olFloat";tools.style.cssText="position:fixed;top:8px;right:8px;z-index:44;display:flex;gap:6px;flex-wrap:wrap";document.body.appendChild(tools);}
   const bOpen=document.createElement("button");bOpen.className="ol-btn";bOpen.id="olOpen";bOpen.textContent="👥 分隊・排行";
