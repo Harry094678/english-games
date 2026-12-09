@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>三甲 All About Me 連線搶答</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fbf1ea; --ink:#2a2420; --muted:#6e625a; --card:#fff; --line:#ecdcd0;
+  --red:#e2581f; --blue:#1b8a8f; --gold:#f2b705; --good:#1e9a5a; --bad:#c9303f;
+  --display:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","Baloo 2",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1400px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand h1{margin:0;font-family:var(--display);font-size:1.6rem;font-weight:800;line-height:1;color:var(--red)}
+.brand small{display:block;color:var(--muted);font-size:.85rem;margin-top:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.95rem}
+.btn.primary{background:var(--ink);color:var(--card)}
+.btn.qr{background:var(--gold)}
+.btn:disabled{opacity:.4;cursor:default}
+.seg{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:8px 14px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.stage{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center}
+.task{color:var(--muted);font-size:.95rem;grid-column:1/-1;margin:0}
+.lines{display:flex;flex-direction:column;gap:10px;min-width:0}
+.line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tag{font-family:var(--display);font-weight:800;font-size:.85rem;letter-spacing:.08em;padding:2px 10px;border-radius:6px;background:var(--bg);color:var(--muted);flex:none}
+.q{font-family:var(--display);font-weight:700;font-size:clamp(1.4rem,3.2vw,2.6rem);line-height:1.15}
+.a{font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,3vw,2.4rem);line-height:1.15;color:var(--blue)}
+.u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--gold)}
+.side{display:flex;flex-direction:column;gap:8px}
+.round{font-family:var(--display);font-weight:800;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+
+.grid{display:grid;gap:10px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.card{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink)}
+.card svg{width:min(76px,100%);height:auto}
+.card .big{font-family:var(--display);font-weight:800;font-size:clamp(1.4rem,2.4vw,2rem);line-height:1;color:var(--red)}
+.card .en{font-family:var(--display);font-weight:800;font-size:clamp(.95rem,1.5vw,1.25rem);line-height:1.1}
+.card .zh{font-size:.8rem;color:var(--muted)}
+.card.right{border-color:var(--good);background:#e4f6ec}
+.card.wrong{border-color:var(--bad);background:#fde6e8}
+.card.mine{outline:4px solid var(--ink);outline-offset:1px}
+.card .cnt{position:absolute;top:-10px;right:-8px;background:var(--ink);color:#fff;border-radius:999px;font-weight:800;font-size:.85rem;padding:1px 8px;font-variant-numeric:tabular-nums}
+.locked .card:not(.right):not(.wrong):not(.mine){opacity:.45}
+button.card:disabled{cursor:default}
+
+/* teacher layout */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font-family:var(--display);font-size:1.25rem}
+.progress{font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.lb{display:flex;flex-direction:column;gap:8px}
+.lbrow{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;color:#fff;font-weight:800}
+.lbrow .rk{font-family:var(--display);font-size:1.3rem;text-align:center}
+.lbrow .nm{font-family:var(--display);font-size:1.2rem;line-height:1.1}
+.lbrow .nm small{display:block;font-family:var(--body);font-size:.75rem;font-weight:600;opacity:.9}
+.lbrow .pt{font-family:var(--display);font-size:1.8rem;font-variant-numeric:tabular-nums}
+.stu{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow:auto}
+.stu div{display:grid;grid-template-columns:1.8em 1fr auto auto;gap:8px;align-items:center;padding:3px 6px;border-radius:8px;font-variant-numeric:tabular-nums}
+.stu div:nth-child(odd){background:var(--bg)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.done{color:var(--good);font-weight:800}
+.wait{color:var(--muted)}
+
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(20,18,16,.6);display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.box{background:#fff;border-radius:20px;padding:20px;width:min(760px,100%);display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 32px);overflow:auto}
+.box h2{margin:0;font-family:var(--display);font-size:1.5rem}
+.box h3{margin:6px 0 0;font-size:1.05rem}
+.box p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.box input[type=text],.box textarea,.box select{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+.box input[type=text]{flex:1;min-width:240px}
+.box textarea{width:100%;min-height:140px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.roster label{display:flex;align-items:center;justify-content:space-between;gap:6px;border:2px solid var(--line);border-radius:10px;padding:4px 8px;font-weight:700}
+.roster select{padding:2px 4px}
+.qrbig{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.qrbig .code{font-family:var(--display);font-weight:800;font-size:3rem;letter-spacing:.2em;line-height:1}
+.qrbig .qrsvg{width:min(420px,72vw);aspect-ratio:1}
+.qrbig .qrsvg svg{width:100%;height:100%}
+.qrbig code{font-size:.75rem;word-break:break-all;color:var(--muted)}
+.err{color:var(--bad);font-weight:700}
+
+/* student */
+.me{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem}
+.chip{color:#fff;border-radius:999px;padding:4px 12px;font-family:var(--display)}
+.pickname{display:flex;flex-direction:column;gap:14px}
+.pickname .tm{display:flex;flex-direction:column;gap:6px}
+.pickname .tm h3{margin:0;font-family:var(--display);font-size:1.3rem}
+.pickname .names{display:flex;flex-wrap:wrap;gap:8px}
+.pickname .names button{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:10px 16px;font-weight:800;font-size:1.15rem}
+.pickname .names button.taken{opacity:.5}
+.msg{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:24px;text-align:center;font-weight:800;font-size:1.3rem}
+.verdict{border-radius:16px;padding:14px;text-align:center;color:#fff;font-weight:800;font-size:1.6rem}
+.verdict.ok{background:var(--good)} .verdict.no{background:var(--bad)} .verdict.wait{background:var(--muted);font-size:1.2rem}
+.mystat{text-align:center;color:var(--muted);font-weight:700}
+
+@media (max-width:980px){.play{grid-template-columns:1fr}}
+@media (max-width:820px){.stage{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}}
+@media (max-width:420px){.grid{--cols:2!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+"use strict";
+/* ================= game content (same as the classroom version) ================= */
+const GAME={id:"amshow",title:"三甲 All About Me",sub:"Starter · Unit 1 · Unit 2 名字與年齡 · 連線搶答",
+  modes:[["mix","混合"],["name","名字"],["age","年齡"]]};
+function avatar(skin,hair,shirt,style){
+  const hairShape={
+    short:`<path d="M18 30c0-12 8-19 18-19s18 7 18 19c-4-6-10-8-18-8s-14 2-18 8z" fill="${hair}"/>`,
+    spiky:`<path d="M17 30l3-14 6 6 4-10 6 8 6-9 4 10 6-5 2 14c-5-5-11-7-18-7s-14 2-19 7z" fill="${hair}"/>`,
+    long:`<path d="M15 50V30c0-12 9-19 21-19s21 7 21 19v20h-7V30c-4-4-8-6-14-6s-10 2-14 6v20z" fill="${hair}"/>`,
+    pony:`<path d="M18 30c0-12 8-19 18-19s18 7 18 19c-4-6-10-8-18-8s-14 2-18 8z" fill="${hair}"/><circle cx="58" cy="22" r="7" fill="${hair}"/>`,
+    curly:`<g fill="${hair}"><circle cx="22" cy="24" r="7"/><circle cx="30" cy="17" r="7"/><circle cx="40" cy="16" r="7"/><circle cx="49" cy="22" r="7"/><circle cx="52" cy="30" r="5"/><circle cx="19" cy="31" r="5"/></g>`,
+    cap:`<path d="M17 28c0-11 8-17 19-17s19 6 19 17z" fill="${hair}"/><rect x="34" y="24" width="26" height="5" rx="2.5" fill="${hair}"/>`
+  }[style];
+  return `<svg viewBox="0 0 72 72" aria-hidden="true"><path d="M14 72c0-14 10-20 22-20s22 6 22 20z" fill="${shirt}"/><circle cx="36" cy="34" r="17" fill="${skin}"/>${hairShape}<circle cx="30" cy="36" r="2.2" fill="#2a2420"/><circle cx="42" cy="36" r="2.2" fill="#2a2420"/><path d="M31 43q5 4 10 0" stroke="#2a2420" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="26" cy="41" r="2.5" fill="#f39a8a" opacity=".6"/><circle cx="46" cy="41" r="2.5" fill="#f39a8a" opacity=".6"/></svg>`;
+}
+const NAMES=[
+  {en:"Abu",pic:avatar("#b07a52","#2a2420","#e2581f","curly")},
+  {en:"Amber",pic:avatar("#f3cfaa","#c9741f","#9b59d0","long")},
+  {en:"Edison",pic:avatar("#f1c9a0","#3b2a20","#1b8a8f","spiky")},
+  {en:"Mia",pic:avatar("#f6d6b8","#1f1a17","#e2477a","pony")},
+  {en:"Rocky",pic:avatar("#d9a679","#5a3a22","#2f6fd1","cap")},
+  {en:"Teddy",pic:avatar("#f4d4b0","#d8a531","#3c9a4a","short")}];
+function tenFrame(n){let s=`<svg viewBox="0 0 110 48" aria-hidden="true"><rect x="2" y="2" width="106" height="44" rx="6" fill="#fff" stroke="#c9b6a8" stroke-width="2"/>`;
+  for(let i=0;i<10;i++){const x=13+(i%5)*21,y=i<5?14:34;s+=`<circle cx="${x}" cy="${y}" r="7" fill="${i<n?'#e2581f':'none'}" stroke="#c9b6a8" stroke-width="${i<n?0:1.5}"/>`;}return s+`</svg>`;}
+const WORDS=["one","two","three","four","five","six","seven","eight","nine","ten"],ZH=["一","二","三","四","五","六","七","八","九","十"];
+const NUMS=WORDS.map((w,i)=>({en:w,n:i+1,zh:ZH[i],pic:tenFrame(i+1)}));
+const ITEMS={name:NAMES,age:NUMS};
+const ordOf=r=>{const o=r&&r.order;return Array.isArray(o)?o.filter(Boolean):Object.keys(o||{}).sort((a,b)=>a-b).map(k=>o[k]);};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const PU=[
+  {s:"I",be:"am",c:"I am",poss:"my",Poss:"My",zh:"我"},
+  {s:"you",be:"are",c:"You are",poss:"your",Poss:"Your",zh:"你"},
+  {s:"he",be:"is",c:"He is",poss:"his",Poss:"His",zh:"他"},
+  {s:"she",be:"is",c:"She is",poss:"her",Poss:"Her",zh:"她"},
+  {s:"they",be:"are",c:"They are",poss:"their",Poss:"Their",zh:"他們"}];
+const quPick=()=>pick(PU.filter(p=>["you","he","she","they"].includes(p.s)));
+const ansU=p=>p.s==="you"?PU[0]:p;
+const GENDER_U={Abu:"he",Edison:"he",Rocky:"he",Teddy:"he",Amber:"she",Mia:"she"};
+/* answer line uses [[word]] to mark the underlined word; it is escaped before display */
+function makeRound(mode){
+  const type=mode==="mix"?(Math.random()<.5?"name":"age"):mode;
+  if(type==="name"){
+    const p=pick(NAMES),greet=pick(["Hi","Hello"]),g=PU.find(x=>x.s===GENDER_U[p.en]),style=pick([0,1,2,3,4]);
+    if(style===2&&p.en==="Edison") return makeRound(mode);
+    const nm=`[[${p.en}]]`;
+    const q=style===2?`${greet}! I am Edison. What is your name?`:style>=3?`What is ${g.poss} name?`:"What is your name?";
+    const a=style===0?`My name is ${nm}.`:style===1?`I am ${nm}.`:style===2?`${greet}! My name is ${nm}.`:style===3?`${g.Poss} name is ${nm}.`:`${g.c} ${nm}.`;
+    return {type,key:p.en+style,answer:p.en,q,a,task:`聽回答，選出${style>=3?g.zh:"他"}叫什麼名字。`};
+  }
+  const num=pick(NUMS),p=quPick(),a=ansU(p),style=pick([0,1,2]);
+  const nu=`[[${num.en}]]`,yr=num.n===1?"year":"years";
+  const q=style===2&&p.s==="you"?`Hi, ${pick(NAMES).en}! How old are you?`:`How old ${p.be} ${p.s}?`;
+  const ans=style===0?`${a.c} ${nu}.`:`${a.c} ${nu} ${yr} old.`;
+  return {type,key:num.en+style+p.s,answer:num.en,q,a:ans,task:`聽回答，選出${a.zh==="我"?"他":a.zh}幾歲。`};
+}
+
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtA=s=>esc(s).replace(/\[\[(.+?)\]\]/g,'<span class="u">$1</span>');
+const plainA=s=>String(s||"").replace(/\[\[(.+?)\]\]/g,"$1");
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const TEAMS=[{n:"Team A",c:"#e2581f"},{n:"Team B",c:"#1b8a8f"},{n:"Team C",c:"#7a4fc9"},{n:"Team D",c:"#2f6fd1"},{n:"Team E",c:"#c2185b"},{n:"Team F",c:"#3c8a2e"}];
+function speak(q,a){try{const s=window.speechSynthesis;if(!s)return;s.cancel();[q,plainA(a)].forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang="en-US";u.rate=.85;s.speak(u);});}catch(e){}}
+function qrSvg(text,cell){try{const q=qrcode(0,"M");q.addData(text);q.make();return q.createSvgTag({cellSize:cell||6,margin:2,scalable:true});}catch(e){return "<p>QR Code 無法產生，請改用下方網址</p>";}}
+function normDb(u){u=String(u||"").trim().replace(/\/+$/,"");if(!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(u))return null;return u;}
+
+/* ---- Firebase Realtime Database over plain REST + server-sent events (no SDK, no login) ---- */
+function Fire(db,room){
+  const base=`${db}/rooms/${room}`;
+  const api={data:{},onchange:null,status:"connecting",onstatus:null};
+  function setAt(path,val){
+    const parts=path.split("/").filter(Boolean);
+    if(!parts.length){api.data=val&&typeof val==="object"?val:{};return;}
+    let o=api.data;
+    for(let i=0;i<parts.length-1;i++){if(!o[parts[i]]||typeof o[parts[i]]!=="object")o[parts[i]]={};o=o[parts[i]];}
+    const k=parts[parts.length-1];
+    if(val===null)delete o[k];else o[k]=val;
+  }
+  let es=null,retry=0;
+  function connect(){
+    try{es&&es.close();}catch(e){}
+    es=new EventSource(base+".json");
+    const st=s=>{api.status=s;api.onstatus&&api.onstatus(s);};
+    es.addEventListener("put",e=>{try{const m=JSON.parse(e.data);setAt(m.path,m.data);retry=0;st("ok");api.onchange&&api.onchange();}catch(x){}});
+    es.addEventListener("patch",e=>{try{const m=JSON.parse(e.data);Object.keys(m.data||{}).forEach(k=>setAt(m.path.replace(/\/$/,"")+"/"+k,m.data[k]));api.onchange&&api.onchange();}catch(x){}});
+    es.addEventListener("cancel",()=>st("denied"));
+    es.addEventListener("auth_revoked",()=>st("denied"));
+    es.onerror=()=>{st("retry");if(es.readyState===2){retry++;setTimeout(connect,Math.min(10000,1000*retry));}};
+  }
+  async function send(method,path,val){
+    const r=await fetch(`${base}${path?"/"+path:""}.json`,{method,body:JSON.stringify(val)});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  }
+  api.put=(p,v)=>send("PUT",p,v);
+  api.patch=(p,v)=>send("PATCH",p,v);
+  api.del=p=>send("DELETE",p);
+  api.start=connect;
+  api.stop=()=>{try{es&&es.close();}catch(e){}};
+  return api;
+}
+const TS={".sv":"timestamp"};
+
+/* ---- scoring: +1 for each correct answer, +1 bonus to the fastest correct answer of each round ---- */
+function tally(D){
+  const roster=D.roster||{},rounds=D.rounds||{},answers=D.answers||{},nT=(D.meta&&D.meta.teams)||2;
+  const st={};Object.keys(roster).forEach(id=>st[id]={id,name:roster[id].name,team:roster[id].team||0,pts:0,right:0,fast:0,tries:0});
+  Object.keys(answers).forEach(rk=>{const r=rounds[rk];if(!r)return;let best=null;
+    Object.keys(answers[rk]||{}).forEach(id=>{const a=answers[rk][id];const s=st[id];if(!s||!a)return;s.tries++;
+      if(a.c===r.answer){s.right++;s.pts++;if(!best||(a.t||0)<(answers[rk][best].t||0))best=id;}});
+    if(best&&st[best]){st[best].pts++;st[best].fast++;}});
+  const teams=[];for(let i=0;i<nT;i++)teams.push({i,n:TEAMS[i].n,c:TEAMS[i].c,pts:0,members:0});
+  Object.values(st).forEach(s=>{const t=teams[s.team];if(t){t.pts+=s.pts;t.members++;}});
+  const tRank=[...teams].sort((a,b)=>b.pts-a.pts);
+  const sRank=Object.values(st).sort((a,b)=>b.pts-a.pts||b.right-a.right||a.name.localeCompare(b.name));
+  return {st,teams,tRank,sRank};
+}
+function rankOf(list,item,key){return list.filter(x=>x[key]>item[key]).length+1;}
+
+function cardHTML(type,it){
+  return type==="name"?it.pic+`<span class="en">${esc(it.en)}</span>`
+    :`<span class="big">${it.n}</span>`+it.pic+`<span class="en">${esc(it.en)}</span><span class="zh">${it.zh}</span>`;
+}
+
+/* ================= router ================= */
+const H=new URLSearchParams(location.hash.slice(1));
+if(H.get("room")) student(H.get("room"),normDb(H.get("db")));
+else teacher();
+
+/* ================= TEACHER ================= */
+function teacher(){
+  const app=$("app");
+  app.innerHTML=`
+  <header>
+    <div class="brand"><h1>${esc(GAME.title)}</h1><small>${esc(GAME.sub)}</small></div>
+    <div class="tools">
+      <div class="seg" id="modeSeg" role="group" aria-label="題目範圍"></div>
+      <button class="btn" id="setBtn">⚙ 後台</button>
+      <button class="btn qr" id="qrBtn">📱 學生 QR</button>
+    </div>
+  </header>
+  <div id="conn" class="err" hidden></div>
+  <div class="play">
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <section class="stage">
+        <p class="task" id="task">按「下一題」開始。學生掃 QR Code、選自己的名字後就能作答。</p>
+        <div class="lines">
+          <div class="line"><span class="tag">Q</span><span class="q" id="q"></span></div>
+          <div class="line"><span class="tag">A</span><span class="a" id="a"></span></div>
+        </div>
+        <div class="side">
+          <div class="round" id="round">準備中</div>
+          <button class="btn" id="speakBtn">🔊 唸題目</button>
+          <button class="btn" id="revealBtn" disabled>公布答案</button>
+          <button class="btn primary" id="nextBtn">下一題 ▶</button>
+        </div>
+      </section>
+      <div class="panel"><div class="progress" id="prog"></div><div class="grid" id="grid"></div></div>
+    </div>
+    <aside class="panel">
+      <h2>隊伍排行榜</h2><div class="lb" id="lb"></div>
+      <h2>個人排行</h2><div class="stu" id="stu"></div>
+      <p class="wait" style="margin:0;font-size:.8rem">答對 +1；每題最快答對的人再 +1。</p>
+    </aside>
+  </div>`;
+
+  let db=normDb(store.get("aq-db")), room=store.get("aq-room-"+GAME.id), F=null, D={}, busy=false;
+  const modeSeg=$("modeSeg");
+  GAME.modes.forEach(([m,l])=>{const b=document.createElement("button");b.textContent=l;b.dataset.m=m;b.onclick=()=>{if(F)F.patch("meta",{mode:m}).catch(showErr);};modeSeg.appendChild(b);});
+
+  function showErr(e){const c=$("conn");c.hidden=false;c.textContent="⚠ 連線失敗："+(e&&e.message||e)+"。請檢查後台的 Firebase 網址與資料庫規則。";}
+  function studentURL(){return location.href.split("#")[0]+"#room="+room+"&db="+encodeURIComponent(db);}
+
+  async function openRoom(code,fresh){
+    if(F)F.stop();
+    room=code;store.set("aq-room-"+GAME.id,code);
+    F=Fire(db,room);D=F.data;
+    F.onchange=()=>{D=F.data;render();};
+    F.onstatus=s=>{const c=$("conn");if(s==="ok"){c.hidden=true;}else if(s==="denied"){showErr("沒有讀寫權限");}};
+    if(fresh){
+      const roster=(D&&D.roster)||{};
+      await F.put("",{meta:{game:GAME.id,teams:2,mode:"mix",created:TS},roster:fresh.roster||roster});
+    }
+    F.start();
+  }
+  function newCode(){return String(1000+Math.floor(Math.random()*9000));}
+
+  async function nextRound(){
+    if(!F||busy)return;busy=true;
+    try{
+      const meta=D.meta||{},n=(Number(D.cur)||0)+1,mode=meta.mode||"mix";
+      const last=D.rounds&&D.rounds["r"+(n-1)];
+      let r;do{r=makeRound(mode);}while(last&&r.key===last.key);
+      const items=ITEMS[r.type];
+      const round={n,type:r.type,key:r.key,answer:r.answer,q:r.q,a:r.a,task:r.task,order:shuffle(items).map(x=>x.en),open:true,t:TS};
+      await F.patch("",{["rounds/r"+n]:round,cur:n});
+      speak(round.q,round.a);
+    }catch(e){showErr(e);}
+    busy=false;
+  }
+  async function reveal(){if(!F||!D.cur)return;try{await F.patch("rounds/r"+D.cur,{open:false});}catch(e){showErr(e);}}
+
+  $("nextBtn").onclick=nextRound;
+  $("revealBtn").onclick=reveal;
+  $("speakBtn").onclick=()=>{const r=D.rounds&&D.rounds["r"+D.cur];if(r)speak(r.q,r.a);};
+  $("qrBtn").onclick=()=>{if(!db||!room){settings();return;}qrPop();};
+  $("setBtn").onclick=settings;
+
+  function render(){
+    const meta=D.meta||{},nT=meta.teams||2;
+    modeSeg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===(meta.mode||"mix")));
+    const r=D.rounds&&D.rounds["r"+D.cur];
+    const T=tally(D);
+    const roster=D.roster||{},ids=Object.keys(roster);
+    const ans=(r&&D.answers&&D.answers["r"+r.n])||{};
+    if(r){
+      $("round").textContent="Round "+r.n+(r.open?"":" · 已公布");
+      $("q").textContent=r.q;$("a").innerHTML=fmtA(r.a);$("task").textContent=r.task+(r.open?" 學生在平板上作答。":"");
+      $("revealBtn").disabled=!r.open;
+      const cnt={};Object.values(ans).forEach(a=>{if(a)cnt[a.c]=(cnt[a.c]||0)+1;});
+      const g=$("grid");g.style.setProperty("--cols",r.type==="name"?3:5);g.innerHTML="";
+      g.classList.toggle("locked",!r.open);
+      ordOf(r).forEach(en=>{const it=ITEMS[r.type].find(x=>x.en===en);if(!it)return;
+        const d=document.createElement("div");d.className="card"+(!r.open&&en===r.answer?" right":"");
+        d.innerHTML=cardHTML(r.type,it)+(!r.open&&cnt[en]?`<span class="cnt">${cnt[en]}</span>`:"");g.appendChild(d);});
+      const answered=Object.keys(ans).filter(id=>roster[id]).length;
+      const right=Object.keys(ans).filter(id=>roster[id]&&ans[id]&&ans[id].c===r.answer).length;
+      $("prog").textContent=`已作答 ${answered} / ${ids.length} 人`+(r.open?"":` · 答對 ${right} 人`);
+    }else{$("prog").textContent=ids.length?`名單 ${ids.length} 人，等待開始`:"還沒有學生名單：請先到「⚙ 後台」貼上名單";$("grid").innerHTML="";}
+    const lb=$("lb");lb.innerHTML="";
+    T.tRank.forEach(t=>{const d=document.createElement("div");d.className="lbrow";d.style.background=t.c;
+      d.innerHTML=`<span class="rk">${rankOf(T.tRank,t,"pts")}</span><span class="nm">${esc(t.n)}<small>${t.members} 人</small></span><span class="pt">${t.pts}</span>`;lb.appendChild(d);});
+    const su=$("stu");su.innerHTML="";
+    T.sRank.forEach(s=>{const d=document.createElement("div");const tm=TEAMS[s.team]||TEAMS[0];const a=ans[s.id];
+      d.innerHTML=`<span>${rankOf(T.sRank,s,"pts")}</span><span><i class="dot" style="background:${tm.c}"></i> ${esc(s.name)}</span><span class="${a?"done":"wait"}">${r?(a?(r.open?"✔ 已答":(a.c===r.answer?"○":"✕")):"…"):""}</span><b>${s.pts}</b>`;su.appendChild(d);});
+  }
+
+  /* ---------- 後台: Firebase, teams, roster ---------- */
+  function settings(){
+    const ov=document.createElement("div");ov.className="ov";
+    const meta=D.meta||{},nT=meta.teams||2,roster=D.roster||{};
+    ov.innerHTML=`<div class="box" role="dialog" aria-label="後台">
+      <h2>⚙ 後台</h2>
+      <h3>1. Firebase 資料庫網址（只要設定一次）</h3>
+      <div class="row"><input type="text" id="dbIn" placeholder="https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app" value="${esc(db||"")}"><button class="btn" id="dbSave">儲存</button></div>
+      <p id="dbMsg"></p>
+      <h3>2. 房間</h3>
+      <div class="row"><span>目前房號：<b id="roomNo">${esc(room||"—")}</b></span><button class="btn" id="newRoom">開新房間（分數全部重來）</button><button class="btn" id="resetSc">分數歸零（保留名單）</button></div>
+      <h3>3. 隊伍數</h3>
+      <p>改隊伍數會把全部學生重新隨機平均分隊，之後可以在第 5 步手動調整。</p>
+      <div class="row" id="tcount"></div>
+      <h3>4. 學生名單</h3>
+      <p>一行一個名字，可以直接從 Excel 貼上。按「更新名單」後，新名字會自動平均分到各隊；已在名單上的學生會保留原本的隊伍與分數。</p>
+      <textarea id="names" placeholder="王小明&#10;李小華&#10;…"></textarea>
+      <div class="row"><button class="btn primary" id="saveNames">更新名單</button><button class="btn" id="shuffleT">全部隨機分隊</button></div>
+      <h3>5. 調整分隊</h3>
+      <div class="roster" id="rosterBox"></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn primary" id="closeSet">完成</button></div>
+    </div>`;
+    document.body.appendChild(ov);
+    const close=()=>ov.remove();
+    $("closeSet").onclick=close;ov.onclick=e=>{if(e.target===ov)close();};
+    const ids=Object.keys(roster).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
+    $("names").value=ids.map(id=>roster[id].name).join("\n");
+    $("dbMsg").textContent=db?"✔ 已設定":"還沒設定：照著說明建立 Firebase Realtime Database，把網址貼在這裡。";
+    const tc=$("tcount");
+    for(let k=2;k<=6;k++){const b=document.createElement("button");b.className="btn";b.textContent=k+" 隊";if(k===nT)b.classList.add("primary");
+      b.onclick=async()=>{if(!F)return;const R=D.roster||{},up={"meta/teams":k};shuffle(Object.keys(R)).forEach((id,i)=>up["roster/"+id+"/team"]=i%k);
+        try{await F.patch("",up);close();settings();}catch(e){showErr(e);}};tc.appendChild(b);}
+    const rb=$("rosterBox");
+    ids.forEach(id=>{const l=document.createElement("label");const s=document.createElement("select");
+      for(let i=0;i<nT;i++){const o=document.createElement("option");o.value=i;o.textContent=TEAMS[i].n;s.appendChild(o);}
+      s.value=String(roster[id].team||0);s.style.color=TEAMS[roster[id].team||0].c;
+      s.onchange=()=>{s.style.color=TEAMS[Number(s.value)].c;F&&F.put("roster/"+id+"/team",Number(s.value)).catch(showErr);};
+      const sp=document.createElement("span");sp.textContent=roster[id].name;l.append(sp,s);rb.appendChild(l);});
+    $("dbSave").onclick=async()=>{const v=normDb($("dbIn").value);
+      if(!v){$("dbMsg").innerHTML='<span class="err">網址格式不對，應該像 https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app</span>';return;}
+      $("dbMsg").textContent="測試連線中…";
+      try{const r=await fetch(v+"/rooms/ping.json",{method:"PUT",body:JSON.stringify({t:TS})});if(!r.ok)throw new Error("HTTP "+r.status);
+        await fetch(v+"/rooms/ping.json",{method:"DELETE"});
+        db=v;store.set("aq-db",v);$("dbMsg").textContent="✔ 連線成功";
+        if(!room){await openRoom(newCode(),{roster:{}});}else{await openRoom(room);}
+        $("roomNo").textContent=room;
+      }catch(e){$("dbMsg").innerHTML='<span class="err">連不上（'+esc(e.message)+'）。請確認網址，以及資料庫「規則」已照說明貼上並發布。</span>';}};
+    $("newRoom").onclick=async()=>{if(!db)return;if(!confirm("開新房間後，學生要重新掃新的 QR Code。確定嗎？"))return;
+      const R=D.roster||{};const keep={};Object.keys(R).forEach(id=>keep[id]={name:R[id].name,team:R[id].team||0});
+      const nTeams=(D.meta&&D.meta.teams)||2;
+      try{await openRoom(newCode(),{roster:keep});await F.patch("meta",{teams:nTeams});close();qrPop();}catch(e){showErr(e);}};
+    $("resetSc").onclick=async()=>{if(!F)return;if(!confirm("所有分數歸零，名單和分隊保留。確定嗎？"))return;
+      try{await F.patch("",{answers:null,rounds:null,cur:null});close();}catch(e){showErr(e);}};
+    $("saveNames").onclick=async()=>{if(!F){$("dbMsg").innerHTML='<span class="err">請先設定 Firebase 網址</span>';return;}
+      const list=[...new Set($("names").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))].slice(0,80);
+      const R=D.roster||{},k=(D.meta&&D.meta.teams)||2,up={},byName={};
+      Object.keys(R).forEach(id=>byName[R[id].name]=id);
+      const sizes=Array(k).fill(0);Object.keys(R).forEach(id=>{if(list.includes(R[id].name))sizes[R[id].team||0]++;});
+      let next=Math.max(0,...Object.keys(R).map(id=>Number(id.slice(1))||0))+1;
+      list.forEach(nm=>{if(byName[nm])return;const t=sizes.indexOf(Math.min(...sizes));sizes[t]++;up["roster/s"+(next++)]={name:nm,team:t};});
+      Object.keys(R).forEach(id=>{if(!list.includes(R[id].name))up["roster/"+id]=null;});
+      try{if(Object.keys(up).length)await F.patch("",up);close();settings();}catch(e){showErr(e);}};
+    $("shuffleT").onclick=async()=>{if(!F)return;const R=D.roster||{},k=(D.meta&&D.meta.teams)||2,up={};
+      shuffle(Object.keys(R)).forEach((id,i)=>up["roster/"+id+"/team"]=i%k);
+      try{await F.patch("",up);close();settings();}catch(e){showErr(e);}};
+  }
+
+  function qrPop(){
+    const url=studentURL(),ov=document.createElement("div");ov.className="ov";
+    ov.innerHTML=`<div class="box qrbig" role="dialog" aria-label="學生 QR Code"><h2>學生掃描加入</h2><div>房號</div><div class="code">${esc(room)}</div><div class="qrsvg">${qrSvg(url,8)}</div><code></code><p>掃描後選自己的名字就能開始作答。不用登入。</p><button class="btn primary" id="qrClose">關閉</button></div>`;
+    ov.querySelector("code").textContent=url;
+    document.body.appendChild(ov);
+    const close=()=>ov.remove();$("qrClose").onclick=close;ov.onclick=e=>{if(e.target===ov)close();};
+  }
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".ov").forEach(o=>o.remove());});
+
+  if(db&&room)openRoom(room);
+  else if(db)openRoom(newCode(),{roster:{}}).catch(showErr);
+  render();
+  if(!db)settings();
+}
+
+/* ================= STUDENT ================= */
+function student(room,db){
+  const app=$("app");
+  if(!db){app.innerHTML=`<div class="msg">連結不完整，請重新掃老師的 QR Code。</div>`;return;}
+  const KEY="aq-me-"+room;
+  let me=store.get(KEY),F=Fire(db,room),D={},lastRound=0,sending=false;
+  app.innerHTML=`<header><div class="brand"><h1>${esc(GAME.title)}</h1><small>房號 ${esc(room)}</small></div><div class="me" id="me"></div></header><div id="body"><div class="msg">連線中…</div></div>`;
+  F.onchange=()=>{D=F.data;render();};
+  F.onstatus=s=>{if(s==="denied")$("body").innerHTML=`<div class="msg">無法連線，請告訴老師。</div>`;};
+  F.start();
+  setTimeout(()=>{if(!D.meta)$("body").innerHTML=`<div class="msg">找不到房間 ${esc(room)}，請重新掃老師的 QR Code。</div>`;},12000);
+
+  function render(){
+    if(!D.meta){return;}
+    const roster=D.roster||{};
+    if(!me||!roster[me]){if(me&&!roster[me])me=null;return pickName();}
+    const mine=roster[me],tm=TEAMS[mine.team||0]||TEAMS[0];
+    $("me").innerHTML=`<span>${esc(mine.name)}</span><span class="chip" style="background:${tm.c}">${esc(tm.n)}</span><button class="btn" id="chg" style="padding:4px 10px;font-size:.8rem">換人</button>`;
+    $("chg").onclick=()=>{me=null;store.del(KEY);render();};
+    const r=D.rounds&&D.rounds["r"+D.cur];
+    const T=tally(D),s=T.st[me],team=T.teams[mine.team||0];
+    const stat=s?`我的分數 ${s.pts} · ${esc(tm.n)} ${team?team.pts:0} 分（第 ${team?rankOf(T.tRank,team,"pts"):"-"} 名）`:"";
+    if(!r){$("body").innerHTML=`<div class="msg">準備好了！等老師出題 👀</div><p class="mystat">${stat}</p>`;return;}
+    const my=D.answers&&D.answers["r"+r.n]&&D.answers["r"+r.n][me];
+    if(r.n!==lastRound){lastRound=r.n;}
+    const body=$("body");
+    body.innerHTML=`<section class="stage"><p class="task">${esc(r.task)}</p><div class="lines">
+      <div class="line"><span class="tag">Q</span><span class="q">${esc(r.q)}</span></div>
+      <div class="line"><span class="tag">A</span><span class="a">${fmtA(r.a)}</span></div></div>
+      <div class="side"><div class="round">Round ${r.n}</div><button class="btn" id="spk">🔊 再聽一次</button></div></section>
+      <div id="verdict" style="margin-top:12px"></div>
+      <div class="grid" id="grid" style="margin-top:12px"></div>
+      <p class="mystat">${stat}</p>`;
+    $("spk").onclick=()=>speak(r.q,r.a);
+    const g=$("grid");g.style.setProperty("--cols",r.type==="name"?3:5);
+    const lock=!!my||!r.open;g.classList.toggle("locked",lock);
+    ordOf(r).forEach(en=>{const it=ITEMS[r.type].find(x=>x.en===en);if(!it)return;
+      const b=document.createElement("button");b.className="card";b.innerHTML=cardHTML(r.type,it);b.disabled=lock;
+      if(my&&my.c===en)b.classList.add("mine",en===r.answer?"right":"wrong");
+      if((my||!r.open)&&en===r.answer)b.classList.add("right");
+      b.onclick=()=>answer(r,en);g.appendChild(b);});
+    const v=$("verdict");
+    if(my)v.innerHTML=my.c===r.answer?`<div class="verdict ok">✔ 答對了！</div>`:`<div class="verdict no">✘ 答錯了，正確答案是 ${esc(r.answer)}</div>`;
+    else if(!r.open)v.innerHTML=`<div class="verdict wait">這題已經結束，等下一題</div>`;
+    else v.innerHTML="";
+  }
+  async function answer(r,en){
+    if(sending)return;sending=true;
+    const n=r.n;
+    try{
+      if(!(D.answers&&D.answers["r"+n]&&D.answers["r"+n][me])){
+        await F.put("answers/r"+n+"/"+me,{c:en,t:TS});
+      }
+    }catch(e){$("verdict").innerHTML=`<div class="verdict no">送出失敗，請再按一次</div>`;}
+    sending=false;
+  }
+  function pickName(){
+    $("me").innerHTML="";
+    const roster=D.roster||{},nT=(D.meta&&D.meta.teams)||2;
+    const ids=Object.keys(roster).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
+    const body=$("body");
+    if(!ids.length){body.innerHTML=`<div class="msg">老師還沒建立名單，請稍等。</div>`;return;}
+    body.innerHTML=`<div class="msg" style="font-size:1.1rem">請點自己的名字</div><div class="pickname" id="pk" style="margin-top:12px"></div>`;
+    const pk=$("pk");
+    for(let t=0;t<nT;t++){
+      const mem=ids.filter(id=>(roster[id].team||0)===t);if(!mem.length)continue;
+      const box=document.createElement("div");box.className="tm";
+      const h=document.createElement("h3");h.textContent=TEAMS[t].n;h.style.color=TEAMS[t].c;
+      const nm=document.createElement("div");nm.className="names";
+      mem.forEach(id=>{const b=document.createElement("button");b.textContent=roster[id].name;b.style.borderColor=TEAMS[t].c;
+        b.onclick=()=>{me=id;store.set(KEY,id);render();};nm.appendChild(b);});
+      box.append(h,nm);pk.appendChild(box);
+    }
+  }
+}
+</script>
+</body>
+</html>
