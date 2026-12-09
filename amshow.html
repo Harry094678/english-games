@@ -110,6 +110,17 @@ button.card:disabled{cursor:default}
 .verdict.ok{background:var(--good)} .verdict.no{background:var(--bad)} .verdict.wait{background:var(--muted);font-size:1.2rem}
 .mystat{text-align:center;color:var(--muted);font-weight:700}
 
+.seat{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto}
+.seat .sr{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:10px;background:var(--bg)}
+.seat .sr.new{background:#fff4d6;outline:2px dashed var(--gold)}
+.seat .sr .nm{flex:1;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .tb{border:2px solid var(--c);color:var(--c);background:#fff;border-radius:999px;font-weight:800;font-size:.8rem;padding:2px 9px;min-width:2.2em}
+.seat .tb[aria-pressed="true"]{background:var(--c);color:#fff}
+.seat .x{border:0;background:transparent;color:var(--muted);font-size:1rem;padding:2px 4px}
+.join{display:flex;flex-direction:column;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:24px}
+.join input{font-size:1.6rem;font-weight:800;text-align:center;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;width:min(360px,100%)}
+.join .again{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.join .again button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-weight:700}
 @media (max-width:980px){.play{grid-template-columns:1fr}}
 @media (max-width:820px){.stage{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}}
 @media (max-width:420px){.grid{--cols:2!important}}
@@ -224,11 +235,15 @@ function Fire(db,room){
   return api;
 }
 const TS={".sv":"timestamp"};
+const newId=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const tOf=r=>(r&&Number.isInteger(r.team)&&r.team>=0)?r.team:-1;
+const NOTEAM={n:"未分隊",c:"#9a8f87"};
+const teamOf=i=>TEAMS[i]||NOTEAM;
 
 /* ---- scoring: +1 for each correct answer, +1 bonus to the fastest correct answer of each round ---- */
 function tally(D){
   const roster=D.roster||{},rounds=D.rounds||{},answers=D.answers||{},nT=(D.meta&&D.meta.teams)||2;
-  const st={};Object.keys(roster).forEach(id=>st[id]={id,name:roster[id].name,team:roster[id].team||0,pts:0,right:0,fast:0,tries:0});
+  const st={};Object.keys(roster).forEach(id=>st[id]={id,name:roster[id].name,team:tOf(roster[id]),pts:0,right:0,fast:0,tries:0});
   Object.keys(answers).forEach(rk=>{const r=rounds[rk];if(!r)return;let best=null;
     Object.keys(answers[rk]||{}).forEach(id=>{const a=answers[rk][id];const s=st[id];if(!s||!a)return;s.tries++;
       if(a.c===r.answer){s.right++;s.pts++;if(!best||(a.t||0)<(answers[rk][best].t||0))best=id;}});
@@ -267,7 +282,7 @@ function teacher(){
   <div class="play">
     <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
       <section class="stage">
-        <p class="task" id="task">按「下一題」開始。學生掃 QR Code、選自己的名字後就能作答。</p>
+        <p class="task" id="task">請學生掃「📱 學生 QR」輸入名字加入，你在右邊幫他們分隊，再按「下一題」開始。</p>
         <div class="lines">
           <div class="line"><span class="tag">Q</span><span class="q" id="q"></span></div>
           <div class="line"><span class="tag">A</span><span class="a" id="a"></span></div>
@@ -282,6 +297,9 @@ function teacher(){
       <div class="panel"><div class="progress" id="prog"></div><div class="grid" id="grid"></div></div>
     </div>
     <aside class="panel">
+      <h2 id="seatH">學生分隊</h2>
+      <div class="row"><button class="btn" id="autoNew" style="padding:4px 12px;font-size:.85rem">未分隊的隨機分配</button></div>
+      <div class="seat" id="seat"></div>
       <h2>隊伍排行榜</h2><div class="lb" id="lb"></div>
       <h2>個人排行</h2><div class="stu" id="stu"></div>
       <p class="wait" style="margin:0;font-size:.8rem">答對 +1；每題最快答對的人再 +1。</p>
@@ -329,6 +347,10 @@ function teacher(){
   $("speakBtn").onclick=()=>{const r=D.rounds&&D.rounds["r"+D.cur];if(r)speak(r.q,r.a);};
   $("qrBtn").onclick=()=>{if(!db||!room){settings();return;}qrPop();};
   $("setBtn").onclick=settings;
+  $("autoNew").onclick=async()=>{if(!F)return;const R=D.roster||{},k=(D.meta&&D.meta.teams)||2,sizes=Array(k).fill(0),up={};
+    Object.keys(R).forEach(id=>{const t=tOf(R[id]);if(t>=0&&t<k)sizes[t]++;});
+    shuffle(Object.keys(R).filter(id=>tOf(R[id])<0)).forEach(id=>{const t=sizes.indexOf(Math.min(...sizes));sizes[t]++;up["roster/"+id+"/team"]=t;});
+    if(Object.keys(up).length)try{await F.patch("",up);}catch(e){showErr(e);}};
 
   function render(){
     const meta=D.meta||{},nT=meta.teams||2;
@@ -350,13 +372,25 @@ function teacher(){
       const answered=Object.keys(ans).filter(id=>roster[id]).length;
       const right=Object.keys(ans).filter(id=>roster[id]&&ans[id]&&ans[id].c===r.answer).length;
       $("prog").textContent=`已作答 ${answered} / ${ids.length} 人`+(r.open?"":` · 答對 ${right} 人`);
-    }else{$("prog").textContent=ids.length?`名單 ${ids.length} 人，等待開始`:"還沒有學生名單：請先到「⚙ 後台」貼上名單";$("grid").innerHTML="";}
+    }else{$("prog").textContent=ids.length?`已加入 ${ids.length} 人，等待開始`:"還沒有學生加入：按「📱 學生 QR」讓學生掃描";$("grid").innerHTML="";}
     const lb=$("lb");lb.innerHTML="";
     T.tRank.forEach(t=>{const d=document.createElement("div");d.className="lbrow";d.style.background=t.c;
       d.innerHTML=`<span class="rk">${rankOf(T.tRank,t,"pts")}</span><span class="nm">${esc(t.n)}<small>${t.members} 人</small></span><span class="pt">${t.pts}</span>`;lb.appendChild(d);});
     const su=$("stu");su.innerHTML="";
-    T.sRank.forEach(s=>{const d=document.createElement("div");const tm=TEAMS[s.team]||TEAMS[0];const a=ans[s.id];
+    T.sRank.forEach(s=>{const d=document.createElement("div");const tm=teamOf(s.team);const a=ans[s.id];
       d.innerHTML=`<span>${rankOf(T.sRank,s,"pts")}</span><span><i class="dot" style="background:${tm.c}"></i> ${esc(s.name)}</span><span class="${a?"done":"wait"}">${r?(a?(r.open?"✔ 已答":(a.c===r.answer?"○":"✕")):"…"):""}</span><b>${s.pts}</b>`;su.appendChild(d);});
+    const seat=$("seat");seat.innerHTML="";
+    const sorted=ids.sort((x,y)=>(tOf(roster[x])<0?0:1)-(tOf(roster[y])<0?0:1)||(roster[x].joined||0)-(roster[y].joined||0));
+    const waiting=ids.filter(id=>tOf(roster[id])<0).length;
+    $("seatH").textContent=`學生分隊（${ids.length} 人${waiting?`，${waiting} 人待分隊`:""}）`;
+    if(!ids.length)seat.innerHTML='<p class="wait" style="margin:0">學生掃 QR Code 輸入名字後，會出現在這裡。</p>';
+    sorted.forEach(id=>{const t=tOf(roster[id]);const row=document.createElement("div");row.className="sr"+(t<0?" new":"");
+      const nm=document.createElement("span");nm.className="nm";nm.textContent=roster[id].name;row.appendChild(nm);
+      for(let i=0;i<nT;i++){const b=document.createElement("button");b.className="tb";b.style.setProperty("--c",TEAMS[i].c);b.textContent=TEAMS[i].n.slice(-1);
+        b.title=TEAMS[i].n;b.setAttribute("aria-pressed",t===i);b.onclick=()=>F&&F.put("roster/"+id+"/team",i).catch(showErr);row.appendChild(b);}
+      const x=document.createElement("button");x.className="x";x.textContent="✕";x.title="移除";
+      x.onclick=()=>{if(confirm(`把「${roster[id].name}」從名單移除？他的分數也會一起移除。`))F&&F.put("roster/"+id,null).catch(showErr);};
+      row.appendChild(x);seat.appendChild(row);});
   }
 
   /* ---------- 後台: Firebase, teams, roster ---------- */
@@ -371,10 +405,10 @@ function teacher(){
       <h3>2. 房間</h3>
       <div class="row"><span>目前房號：<b id="roomNo">${esc(room||"—")}</b></span><button class="btn" id="newRoom">開新房間（分數全部重來）</button><button class="btn" id="resetSc">分數歸零（保留名單）</button></div>
       <h3>3. 隊伍數</h3>
-      <p>改隊伍數會把全部學生重新隨機平均分隊，之後可以在第 5 步手動調整。</p>
+      <p>改成較少隊時，被拿掉的隊伍裡的學生會變成「未分隊」，再到右邊幫他們分隊。</p>
       <div class="row" id="tcount"></div>
-      <h3>4. 學生名單</h3>
-      <p>一行一個名字，可以直接從 Excel 貼上。按「更新名單」後，新名字會自動平均分到各隊；已在名單上的學生會保留原本的隊伍與分數。</p>
+      <h3>4. 學生名單（可不填）</h3>
+      <p>學生掃 QR Code 自己輸入名字就會加入，這裡可以不用填。想事先建好名單時，一行一個名字，可以直接從 Excel 貼上。按「更新名單」後，新名字會自動平均分到各隊；已在名單上的學生會保留原本的隊伍與分數。</p>
       <textarea id="names" placeholder="王小明&#10;李小華&#10;…"></textarea>
       <div class="row"><button class="btn primary" id="saveNames">更新名單</button><button class="btn" id="shuffleT">全部隨機分隊</button></div>
       <h3>5. 調整分隊</h3>
@@ -384,18 +418,18 @@ function teacher(){
     document.body.appendChild(ov);
     const close=()=>ov.remove();
     $("closeSet").onclick=close;ov.onclick=e=>{if(e.target===ov)close();};
-    const ids=Object.keys(roster).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
+    const ids=Object.keys(roster).sort((a,b)=>(roster[a].joined||0)-(roster[b].joined||0));
     $("names").value=ids.map(id=>roster[id].name).join("\n");
     $("dbMsg").textContent=db?"✔ 已設定":"還沒設定：照著說明建立 Firebase Realtime Database，把網址貼在這裡。";
     const tc=$("tcount");
     for(let k=2;k<=6;k++){const b=document.createElement("button");b.className="btn";b.textContent=k+" 隊";if(k===nT)b.classList.add("primary");
-      b.onclick=async()=>{if(!F)return;const R=D.roster||{},up={"meta/teams":k};shuffle(Object.keys(R)).forEach((id,i)=>up["roster/"+id+"/team"]=i%k);
+      b.onclick=async()=>{if(!F)return;const R=D.roster||{},up={"meta/teams":k};Object.keys(R).forEach(id=>{if(tOf(R[id])>=k)up["roster/"+id+"/team"]=-1;});
         try{await F.patch("",up);close();settings();}catch(e){showErr(e);}};tc.appendChild(b);}
     const rb=$("rosterBox");
     ids.forEach(id=>{const l=document.createElement("label");const s=document.createElement("select");
-      for(let i=0;i<nT;i++){const o=document.createElement("option");o.value=i;o.textContent=TEAMS[i].n;s.appendChild(o);}
-      s.value=String(roster[id].team||0);s.style.color=TEAMS[roster[id].team||0].c;
-      s.onchange=()=>{s.style.color=TEAMS[Number(s.value)].c;F&&F.put("roster/"+id+"/team",Number(s.value)).catch(showErr);};
+      for(let i=-1;i<nT;i++){const o=document.createElement("option");o.value=i;o.textContent=teamOf(i).n;s.appendChild(o);}
+      s.value=String(tOf(roster[id]));s.style.color=teamOf(tOf(roster[id])).c;
+      s.onchange=()=>{s.style.color=teamOf(Number(s.value)).c;F&&F.put("roster/"+id+"/team",Number(s.value)).catch(showErr);};
       const sp=document.createElement("span");sp.textContent=roster[id].name;l.append(sp,s);rb.appendChild(l);});
     $("dbSave").onclick=async()=>{const v=normDb($("dbIn").value);
       if(!v){$("dbMsg").innerHTML='<span class="err">網址格式不對，應該像 https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app</span>';return;}
@@ -407,7 +441,7 @@ function teacher(){
         $("roomNo").textContent=room;
       }catch(e){$("dbMsg").innerHTML='<span class="err">連不上（'+esc(e.message)+'）。請確認網址，以及資料庫「規則」已照說明貼上並發布。</span>';}};
     $("newRoom").onclick=async()=>{if(!db)return;if(!confirm("開新房間後，學生要重新掃新的 QR Code。確定嗎？"))return;
-      const R=D.roster||{};const keep={};Object.keys(R).forEach(id=>keep[id]={name:R[id].name,team:R[id].team||0});
+      const R=D.roster||{};const keep={};Object.keys(R).forEach(id=>keep[id]={name:R[id].name,team:tOf(R[id]),joined:R[id].joined||0});
       const nTeams=(D.meta&&D.meta.teams)||2;
       try{await openRoom(newCode(),{roster:keep});await F.patch("meta",{teams:nTeams});close();qrPop();}catch(e){showErr(e);}};
     $("resetSc").onclick=async()=>{if(!F)return;if(!confirm("所有分數歸零，名單和分隊保留。確定嗎？"))return;
@@ -416,9 +450,8 @@ function teacher(){
       const list=[...new Set($("names").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))].slice(0,80);
       const R=D.roster||{},k=(D.meta&&D.meta.teams)||2,up={},byName={};
       Object.keys(R).forEach(id=>byName[R[id].name]=id);
-      const sizes=Array(k).fill(0);Object.keys(R).forEach(id=>{if(list.includes(R[id].name))sizes[R[id].team||0]++;});
-      let next=Math.max(0,...Object.keys(R).map(id=>Number(id.slice(1))||0))+1;
-      list.forEach(nm=>{if(byName[nm])return;const t=sizes.indexOf(Math.min(...sizes));sizes[t]++;up["roster/s"+(next++)]={name:nm,team:t};});
+      const sizes=Array(k).fill(0);Object.keys(R).forEach(id=>{if(list.includes(R[id].name)&&tOf(R[id])>=0&&tOf(R[id])<k)sizes[tOf(R[id])]++;});
+            list.forEach(nm=>{if(byName[nm])return;const t=sizes.indexOf(Math.min(...sizes));sizes[t]++;up["roster/"+newId()]={name:nm,team:t,joined:Date.now()};});
       Object.keys(R).forEach(id=>{if(!list.includes(R[id].name))up["roster/"+id]=null;});
       try{if(Object.keys(up).length)await F.patch("",up);close();settings();}catch(e){showErr(e);}};
     $("shuffleT").onclick=async()=>{if(!F)return;const R=D.roster||{},k=(D.meta&&D.meta.teams)||2,up={};
@@ -428,7 +461,7 @@ function teacher(){
 
   function qrPop(){
     const url=studentURL(),ov=document.createElement("div");ov.className="ov";
-    ov.innerHTML=`<div class="box qrbig" role="dialog" aria-label="學生 QR Code"><h2>學生掃描加入</h2><div>房號</div><div class="code">${esc(room)}</div><div class="qrsvg">${qrSvg(url,8)}</div><code></code><p>掃描後選自己的名字就能開始作答。不用登入。</p><button class="btn primary" id="qrClose">關閉</button></div>`;
+    ov.innerHTML=`<div class="box qrbig" role="dialog" aria-label="學生 QR Code"><h2>學生掃描加入</h2><div>房號</div><div class="code">${esc(room)}</div><div class="qrsvg">${qrSvg(url,8)}</div><code></code><p>掃描後輸入自己的名字就能加入，不用登入。老師在右邊幫大家分隊。</p><button class="btn primary" id="qrClose">關閉</button></div>`;
     ov.querySelector("code").textContent=url;
     document.body.appendChild(ov);
     const close=()=>ov.remove();$("qrClose").onclick=close;ov.onclick=e=>{if(e.target===ov)close();};
@@ -457,11 +490,12 @@ function student(room,db){
     if(!D.meta){return;}
     const roster=D.roster||{};
     if(!me||!roster[me]){if(me&&!roster[me])me=null;return pickName();}
-    const mine=roster[me],tm=TEAMS[mine.team||0]||TEAMS[0];
+    const mine=roster[me],myT=tOf(mine),tm=teamOf(myT);
     $("me").innerHTML=`<span>${esc(mine.name)}</span><span class="chip" style="background:${tm.c}">${esc(tm.n)}</span><button class="btn" id="chg" style="padding:4px 10px;font-size:.8rem">換人</button>`;
     $("chg").onclick=()=>{me=null;store.del(KEY);render();};
+    if(myT<0){$("body").innerHTML=`<div class="msg">嗨，${esc(mine.name)}！👋<br>等老師幫你分隊…</div>`;return;}
     const r=D.rounds&&D.rounds["r"+D.cur];
-    const T=tally(D),s=T.st[me],team=T.teams[mine.team||0];
+    const T=tally(D),s=T.st[me],team=T.teams[myT];
     const stat=s?`我的分數 ${s.pts} · ${esc(tm.n)} ${team?team.pts:0} 分（第 ${team?rankOf(T.tRank,team,"pts"):"-"} 名）`:"";
     if(!r){$("body").innerHTML=`<div class="msg">準備好了！等老師出題 👀</div><p class="mystat">${stat}</p>`;return;}
     const my=D.answers&&D.answers["r"+r.n]&&D.answers["r"+r.n][me];
@@ -499,21 +533,22 @@ function student(room,db){
   }
   function pickName(){
     $("me").innerHTML="";
-    const roster=D.roster||{},nT=(D.meta&&D.meta.teams)||2;
-    const ids=Object.keys(roster).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
-    const body=$("body");
-    if(!ids.length){body.innerHTML=`<div class="msg">老師還沒建立名單，請稍等。</div>`;return;}
-    body.innerHTML=`<div class="msg" style="font-size:1.1rem">請點自己的名字</div><div class="pickname" id="pk" style="margin-top:12px"></div>`;
-    const pk=$("pk");
-    for(let t=0;t<nT;t++){
-      const mem=ids.filter(id=>(roster[id].team||0)===t);if(!mem.length)continue;
-      const box=document.createElement("div");box.className="tm";
-      const h=document.createElement("h3");h.textContent=TEAMS[t].n;h.style.color=TEAMS[t].c;
-      const nm=document.createElement("div");nm.className="names";
-      mem.forEach(id=>{const b=document.createElement("button");b.textContent=roster[id].name;b.style.borderColor=TEAMS[t].c;
-        b.onclick=()=>{me=id;store.set(KEY,id);render();};nm.appendChild(b);});
-      box.append(h,nm);pk.appendChild(box);
-    }
+    const roster=D.roster||{},body=$("body");
+    const ids=Object.keys(roster).sort((a,b)=>String(roster[a].name).localeCompare(String(roster[b].name),"zh-Hant"));
+    body.innerHTML=`<div class="join"><div style="font-weight:800;font-size:1.3rem">輸入你的名字</div>
+      <input id="nmIn" maxlength="12" autocomplete="off" placeholder="例如：王小明">
+      <button class="btn primary" id="joinBtn" style="font-size:1.2rem;padding:10px 28px">加入遊戲</button>
+      <div class="err" id="jMsg"></div>
+      ${ids.length?'<div class="wait" style="font-size:.9rem">之前加入過？點自己的名字回來：</div><div class="again" id="again"></div>':""}</div>`;
+    const ag=$("again");
+    if(ag)ids.forEach(id=>{const b=document.createElement("button");b.textContent=roster[id].name;b.onclick=()=>{me=id;store.set(KEY,id);render();};ag.appendChild(b);});
+    const go=async()=>{const nm=$("nmIn").value.trim().slice(0,12);if(!nm){$("jMsg").textContent="請先輸入名字";return;}
+      const R=D.roster||{},hit=Object.keys(R).find(id=>R[id].name===nm);
+      if(hit){me=hit;store.set(KEY,hit);render();return;}
+      const id=newId();$("joinBtn").disabled=true;
+      try{await F.put("roster/"+id,{name:nm,team:-1,joined:TS});me=id;store.set(KEY,id);render();}
+      catch(e){$("jMsg").textContent="加入失敗，請再試一次";$("joinBtn").disabled=false;}};
+    $("joinBtn").onclick=go;$("nmIn").onkeydown=e=>{if(e.key==="Enter")go();};
   }
 }
 </script>
