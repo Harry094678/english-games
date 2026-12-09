@@ -1,0 +1,203 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>三甲 Mystery Bag</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Layout: a classroom scene for the big screen — chalkboard wall (question bubble + far shelf for "that") over a wooden desk where the mystery bag sits;
+   controls in a slim bar on top, word strip at the bottom. Deliberately single-theme: chalkboard green + desk wood + kraft-paper bag. */
+:root{
+  color-scheme: light;
+  --board:#2f5a46; --board-2:#26493a; --chalk:#f4f1e4; --chalk-dim:#bcd0c2;
+  --wood:#b9773f; --wood-2:#9a5f2e; --kraft:#c89a5b; --kraft-2:#a87a40;
+  --ink:#24302a; --pop:#ffcf3f; --an:#ff7a59; --card:#fffdf6;
+  --display:"Sniglet","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","Sniglet",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--board);color:var(--chalk);font-family:var(--body);overflow-x:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.app{min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:12px 4px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.4rem,3vw,2rem);line-height:1}
+.top h1 small{display:block;font-family:var(--body);font-size:.8rem;font-weight:500;color:var(--chalk-dim);margin-top:4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:2px solid var(--chalk);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:5px 12px;font-weight:700;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--chalk);color:var(--board)}
+.pill{border:2px solid var(--chalk);background:transparent;border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9rem}
+.pill[aria-pressed="true"]{background:var(--pop);border-color:var(--pop);color:var(--ink)}
+
+/* scene */
+.scene{position:relative;flex:1;min-height:520px;display:flex;flex-direction:column}
+.wall{position:relative;flex:1;min-height:300px;background:
+  radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.06),transparent 55%),
+  repeating-linear-gradient(-8deg,transparent 0 40px,rgba(255,255,255,.015) 40px 41px),var(--board-2);
+  border-top:10px solid var(--wood-2);border-bottom:10px solid var(--wood-2)}
+.shelf{position:absolute;right:6%;top:24%;width:min(28%,240px);height:12px;background:var(--wood);border-radius:3px;box-shadow:0 6px 0 var(--wood-2)}
+.shelf-label{position:absolute;right:6%;top:calc(24% + 22px);width:min(28%,240px);text-align:center;font-size:.8rem;color:var(--chalk-dim)}
+.talk{position:absolute;left:0;right:0;top:5%;display:flex;flex-direction:column;align-items:center;gap:16px;padding-inline:16px;z-index:6;pointer-events:none}
+.bubble{pointer-events:auto;position:relative;transform:scale(.6);opacity:0;background:var(--card);color:var(--ink);border-radius:28px;padding:14px 30px;
+  font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,4.2rem);line-height:1.1;white-space:nowrap;box-shadow:0 8px 0 rgba(0,0,0,.18);transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;text-align:center;max-width:calc(100% - 32px)}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-18px;margin-left:-14px;border:14px solid transparent;border-top:18px solid var(--card);border-bottom:0}
+.bubble.show{transform:scale(1);opacity:1}
+.bubble .zh{display:block;font-family:var(--body);font-size:clamp(.9rem,1.8vw,1.2rem);font-weight:700;color:#6a7a70;margin-top:4px;white-space:normal}
+.bubble .art{color:var(--an)}
+.bubble .w{color:#2a6fd6;text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:6px}
+.answer{font-size:clamp(1.7rem,4.6vw,3.2rem);background:var(--pop)}
+.answer::after{display:none}
+.answer .zh{color:#6b5410}
+.bubble:not(.show){display:none}
+
+.desk{height:150px;background:linear-gradient(var(--wood),var(--wood-2));position:relative;box-shadow:inset 0 10px 0 rgba(255,255,255,.12)}
+.bag{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:clamp(170px,22vw,240px);aspect-ratio:1/1.05;border:0;background:none;padding:0;z-index:3}
+.bag svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 0 rgba(0,0,0,.2))}
+.bag.wiggle{animation:wig 1.6s ease-in-out infinite}
+.bag.shake{animation:shake .45s}
+@keyframes wig{0%,80%,100%{transform:translateX(-50%) rotate(0)}85%{transform:translateX(-50%) rotate(-5deg)}90%{transform:translateX(-50%) rotate(5deg)}95%{transform:translateX(-50%) rotate(-3deg)}}
+@keyframes shake{20%{transform:translateX(-52%) rotate(-7deg)}40%{transform:translateX(-48%) rotate(7deg)}60%{transform:translateX(-51%) rotate(-4deg)}80%{transform:translateX(-49%) rotate(3deg)}}
+.tap{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-family:var(--display);font-weight:800;color:var(--chalk);font-size:1.1rem;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+
+.item{position:absolute;z-index:4;border:0;background:none;padding:0;left:50%;bottom:110px;width:clamp(180px,24vw,280px);aspect-ratio:1;transform:translate(-50%,0) scale(.1);opacity:0;transition:all .55s cubic-bezier(.3,1.4,.5,1)}
+.item svg{width:100%;height:100%;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
+.item.near{opacity:1;bottom:200px;transform:translate(-50%,0) scale(1.15) rotate(-6deg)}
+.item.near.held{left:calc(50% - clamp(150px,19vw,250px));bottom:40px;transform:translate(-50%,0) scale(.62) rotate(-10deg)}
+.item.far{opacity:1;left:calc(94% - min(14%,120px));bottom:auto;top:calc(24% - clamp(90px,12vw,140px) - 34px);transform:translate(-50%,0) scale(.42) rotate(4deg)}
+.hand{position:absolute;z-index:5;left:calc(50% + clamp(90px,12vw,130px));bottom:190px;font-size:clamp(3rem,6vw,4.5rem);opacity:0;transition:opacity .3s;transform-origin:left center}
+.hand.show{opacity:1;animation:point 1s ease-in-out infinite}
+@keyframes point{50%{transform:translate(10px,-6px)}}
+.tag{position:absolute;z-index:5;font-weight:900;font-size:.95rem;background:var(--pop);color:var(--ink);border-radius:999px;padding:3px 12px;opacity:0;transition:opacity .3s}
+.tag.show{opacity:1}
+
+.strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-block:12px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--wood-2)}
+.chip{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border-radius:12px;padding:4px 10px 4px 4px;font-family:var(--display);font-weight:800;font-size:1rem;border:3px solid transparent}
+.chip svg{width:34px;height:34px}
+.chip.seen{opacity:.45}
+.chip.now{border-color:var(--pop);opacity:1}
+.chip.extra{background:#fff3cf}
+.lap{align-self:center;font-weight:700;font-size:.9rem;color:var(--chalk)}
+.chip small{font-family:var(--body);font-size:.7rem;color:#7a6a40;font-weight:700}
+.hint{font-size:.85rem;color:var(--chalk-dim);text-align:center}
+@media (max-width:640px){.shelf{right:4%;width:34%;top:60%}.shelf-label{right:4%;width:34%;top:calc(60% + 22px)}.item.far{left:83%;top:calc(60% - 124px)}.hand{left:calc(50% + 70px);bottom:150px}.item.near.held{left:18%;transform:translate(-50%,0) scale(.45) rotate(-10deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app">
+  <div class="top">
+    <h1>Mystery Bag 神祕袋<small>三甲 Unit 3 · What is this? / What is that?</small></h1>
+    <div class="ctrl">
+      <div class="seg" id="modeSeg" role="group" aria-label="問句">
+        <button data-v="mix" aria-pressed="true">隨機 this / that</button><button data-v="this">只有 this</button><button data-v="that">只有 that</button>
+      </div>
+      <button class="pill" id="extraBtn" aria-pressed="true">＋補充單字</button>
+      <button class="pill" id="sfxBtn" aria-pressed="true">🔊 聲音</button>
+    </div>
+  </div>
+  <div class="scene" id="scene">
+    <div class="wall">
+      <div class="shelf"></div><div class="shelf-label">那邊（遠）that</div>
+      <div class="talk"><div class="bubble" id="qBubble"></div><div class="bubble answer" id="aBubble"></div></div>
+    </div>
+    <div class="desk"><div class="tap" id="tap">點神祕袋 👆</div></div>
+    <button class="bag wiggle" id="bag" aria-label="打開神祕袋"></button>
+    <button class="item" id="item" aria-label="看答案"></button>
+    <div class="hand" id="hand" aria-hidden="true">👉</div>
+  </div>
+  <div class="strip" id="strip"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="online.js"></script>
+<script>
+const S=(b)=>`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const ART={
+book:S(`<g transform="rotate(-8 100 100)"><rect x="40" y="38" width="122" height="130" rx="8" fill="#f3efe2"/><rect x="34" y="30" width="122" height="130" rx="8" fill="#d8433b"/><rect x="34" y="30" width="18" height="130" rx="6" fill="#a92f29"/><rect x="66" y="58" width="72" height="34" rx="6" fill="#ffe08a"/><rect x="74" y="68" width="56" height="5" rx="2" fill="#a92f29"/><rect x="74" y="78" width="40" height="5" rx="2" fill="#a92f29"/><rect x="44" y="160" width="114" height="8" fill="#e6dfc8"/></g>`),
+pen:S(`<g transform="rotate(-40 100 100)"><rect x="90" y="18" width="20" height="130" rx="9" fill="#2f6bd8"/><rect x="88" y="18" width="24" height="44" rx="10" fill="#1d4ea8"/><rect x="108" y="26" width="6" height="40" rx="3" fill="#cfd8ea"/><path d="M90 148 L110 148 L104 172 L96 172Z" fill="#c9ced8"/><path d="M98 172 L102 172 L100 184Z" fill="#1d4ea8"/></g>`),
+pencil:S(`<g transform="rotate(-40 100 100)"><rect x="88" y="16" width="24" height="22" rx="5" fill="#f28da5"/><rect x="86" y="36" width="28" height="12" fill="#b9bfc9"/><rect x="88" y="48" width="24" height="104" fill="#ffc531"/><rect x="96" y="48" width="8" height="104" fill="#ffd866"/><path d="M88 152 L112 152 L100 184Z" fill="#f2c79a"/><path d="M95 172 L105 172 L100 184Z" fill="#3b3b3b"/></g>`),
+eraser:S(`<g transform="rotate(-12 100 100)"><rect x="36" y="70" width="128" height="62" rx="10" fill="#fdfdfb"/><rect x="36" y="70" width="128" height="62" rx="10" fill="none" stroke="#d9dcd3" stroke-width="3"/><rect x="74" y="66" width="72" height="70" rx="4" fill="#3d8be0"/><rect x="84" y="88" width="52" height="8" rx="3" fill="#fff"/><rect x="84" y="102" width="34" height="6" rx="3" fill="#bfe0ff"/></g>`),
+ruler:S(`<g transform="rotate(-25 100 100)"><rect x="8" y="78" width="184" height="44" rx="5" fill="#ffd34d"/><rect x="8" y="78" width="184" height="44" rx="5" fill="none" stroke="#d9a31a" stroke-width="3"/>${Array.from({length:17},(_,i)=>`<rect x="${18+i*10.5}" y="80" width="2.5" height="${i%2?10:18}" fill="#6b4e00"/>`).join("")}<text x="22" y="117" font-size="11" font-family="sans-serif" fill="#6b4e00">0</text><text x="122" y="117" font-size="11" font-family="sans-serif" fill="#6b4e00">10</text></g>`),
+marker:S(`<g transform="rotate(-40 100 100)"><rect x="82" y="56" width="36" height="100" rx="8" fill="#f4f4f0"/><rect x="82" y="86" width="36" height="34" fill="#2fa86a"/><rect x="80" y="14" width="40" height="50" rx="12" fill="#2fa86a"/><rect x="114" y="20" width="8" height="40" rx="3" fill="#1f7d4d"/><path d="M88 156 L112 156 L106 176 L94 176Z" fill="#dcdcd4"/><rect x="95" y="176" width="10" height="10" rx="2" fill="#2fa86a"/></g>`),
+crayon:S(`<g transform="rotate(-40 100 100)"><rect x="86" y="34" width="28" height="122" rx="6" fill="#ff8a2b"/><rect x="84" y="62" width="32" height="70" rx="3" fill="#ffd2a8"/><rect x="84" y="72" width="32" height="5" fill="#ff8a2b"/><rect x="84" y="116" width="32" height="5" fill="#ff8a2b"/><path d="M86 156 L114 156 L100 186Z" fill="#ff8a2b"/></g>`),
+notebook:S(`<g transform="rotate(8 100 100)"><rect x="46" y="26" width="116" height="150" rx="8" fill="#7cc4e8"/><rect x="66" y="56" width="76" height="30" rx="5" fill="#fff"/><rect x="74" y="66" width="56" height="4" rx="2" fill="#7cc4e8"/><rect x="74" y="74" width="36" height="4" rx="2" fill="#7cc4e8"/>${Array.from({length:9},(_,i)=>`<circle cx="46" cy="${40+i*16}" r="6" fill="none" stroke="#6c7480" stroke-width="4"/>`).join("")}</g>`),
+"glue stick":S(`<g transform="rotate(-15 100 100)"><rect x="74" y="60" width="52" height="116" rx="10" fill="#f1eee6"/><rect x="74" y="98" width="52" height="40" fill="#e44f8c"/><text x="100" y="124" font-size="16" font-family="sans-serif" font-weight="bold" fill="#fff" text-anchor="middle">GLUE</text><rect x="70" y="24" width="60" height="44" rx="10" fill="#8e44c9"/><rect x="72" y="62" width="56" height="8" fill="#6d2fa0"/></g>`)
+};
+const BAG=S(`<path d="M52 70 Q100 52 148 70 L172 182 Q100 196 28 182Z" fill="#c89a5b"/><path d="M52 70 Q100 52 148 70 L172 182 Q100 196 28 182Z" fill="none" stroke="#a87a40" stroke-width="4"/><path d="M52 70 Q100 86 148 70" fill="none" stroke="#7a5426" stroke-width="7" stroke-linecap="round"/><path d="M72 76 Q60 30 92 36 M128 76 Q140 30 108 36" fill="none" stroke="#e8c84a" stroke-width="8" stroke-linecap="round"/><circle cx="100" cy="38" r="9" fill="#e8c84a"/><text x="100" y="152" font-size="70" font-family="Sniglet,sans-serif" font-weight="800" fill="#ffcf3f" stroke="#7a5426" stroke-width="4" paint-order="stroke" text-anchor="middle">?</text>`);
+const ITEMS=[
+ {w:"book",a:"a",zh:"書"},{w:"pen",a:"a",zh:"原子筆"},{w:"pencil",a:"a",zh:"鉛筆"},{w:"eraser",a:"an",zh:"橡皮擦"},{w:"ruler",a:"a",zh:"尺"},{w:"marker",a:"a",zh:"麥克筆"},
+ {w:"crayon",a:"a",zh:"蠟筆",extra:1},{w:"notebook",a:"a",zh:"筆記本",extra:1},{w:"glue stick",a:"a",zh:"口紅膠",extra:1}];
+const $=id=>document.getElementById(id);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mode=ls.get("mb-mode","mix"), useExtra=ls.get("mb-extra",true), sound=ls.get("mb-sound",true);
+let deck=ls.get("mb-deck",[]), cur=null, near=true, phase="idle", seen=new Set(ls.get("mb-seen",[])), lap=ls.get("mb-lap",1), td=ls.get("mb-td",[]);
+const fy=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+// sound
+let ctx=null;
+function tone(f,t0,d,type,vol,f2){ if(!sound) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+  const t=ctx.currentTime+t0,o=ctx.createOscillator(),g=ctx.createGain(); o.type=type||"triangle"; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.15,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+d+.05);}catch(e){} }
+const sfx={shake:()=>{for(let i=0;i<5;i++)tone(180+i*30,i*.07,.06,"square",.06);},pop:()=>tone(300,0,.25,"sine",.2,1200),ding:()=>{tone(880,0,.15);tone(1320,.12,.3);},back:()=>tone(900,0,.2,"sine",.12,250)};
+function speak(t){ if(!sound) return; try{const s=speechSynthesis; s.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="en-US"; u.rate=.8; s.speak(u);}catch(e){} }
+
+function pool(){ return ITEMS.filter(x=>useExtra||!x.extra); }
+function draw(){
+  const ok=new Set(pool().map(x=>x.w)); deck=deck.filter(w=>ok.has(w));
+  if(!deck.length){ deck=fy([...ok]); if(seen.size){lap++;} seen.clear(); if(cur&&deck[0]===cur.w&&deck.length>1) deck.push(deck.shift()); }
+  const w=deck.shift(); ls.set("mb-deck",deck); ls.set("mb-lap",lap); return ITEMS.find(x=>x.w===w);
+}
+function strip(){
+  $("strip").innerHTML=pool().map(x=>`<span class="chip ${x.extra?"extra":""} ${seen.has(x.w)?"seen":""} ${cur&&cur.w===x.w&&phase!=="idle"?"now":""}">${ART[x.w]}${x.a} ${x.w}${x.extra?"<small>補充</small>":""}</span>`).join("")+`<span class="lap">第 ${lap} 輪・還有 ${pool().length-[...seen].filter(w=>pool().some(x=>x.w===w)).length} 個沒出現</span>`;
+}
+function reset(){
+  phase="idle"; $("item").className="item"; $("hand").classList.remove("show");
+  $("qBubble").classList.remove("show"); $("aBubble").classList.remove("show");
+  $("bag").classList.add("wiggle"); $("tap").textContent="點神祕袋 👆"; strip();
+}
+function open(){
+  cur=draw();
+  if(mode==="mix"){ if(!td.length) td=fy(["this","that","this","that"]); near=td.shift()==="this"; ls.set("mb-td",td); } else near=mode==="this";
+  phase="q"; seen.add(cur.w); ls.set("mb-seen",[...seen]); const bag=$("bag");
+  bag.classList.remove("wiggle"); bag.classList.remove("shake"); void bag.offsetWidth; bag.classList.add("shake"); sfx.shake();
+  setTimeout(()=>{
+    const it=$("item"); it.innerHTML=ART[cur.w]; it.className="item"; void it.offsetWidth; it.className="item "+(near?"near":"far");
+    $("hand").classList.toggle("show",!near);
+    const q=near?"What is this?":"What is that?";
+    $("qBubble").innerHTML=`${q}<span class="zh">${near?"這是什麼？（近的東西）":"那是什麼？（遠的東西）"}</span>`;
+    $("qBubble").classList.add("show"); $("tap").textContent="再點一下看答案 👆"; sfx.pop(); setTimeout(()=>speak(q),250); strip();
+  },420);
+}
+function answer(){
+  phase="a"; const s=`It is ${cur.a} ${cur.w}.`;
+  $("aBubble").innerHTML=`It is <span class="art">${cur.a}</span> <span class="w">${cur.w}</span>.<span class="zh">${near?"這":"那"}是一個${cur.zh}。${cur.a==="an"?"（eraser 開頭是母音 e，所以用 an）":""}</span>`;
+  $("aBubble").classList.add("show"); if(near) $("item").classList.add("held"); $("tap").textContent="再點一下放回袋子，換下一個 👆"; sfx.ding(); setTimeout(()=>speak(s),200);
+}
+function step(){ if(phase==="idle") open(); else if(phase==="q") answer(); else { sfx.back(); reset(); } }
+$("bag").onclick=step; $("item").onclick=step; $("qBubble").onclick=step; $("aBubble").onclick=step;
+document.addEventListener("keydown",e=>{ if((e.key===" "||e.key==="Enter"||e.key==="ArrowRight")&&e.target===document.body){ e.preventDefault(); step(); } });
+$("bag").innerHTML=BAG;
+
+function segSync(){ $("modeSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===mode)); $("extraBtn").setAttribute("aria-pressed",useExtra); $("sfxBtn").setAttribute("aria-pressed",sound); $("sfxBtn").textContent=sound?"🔊 聲音":"🔇 靜音"; }
+$("modeSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.v; ls.set("mb-mode",mode); segSync();});
+$("extraBtn").onclick=()=>{useExtra=!useExtra; ls.set("mb-extra",useExtra); deck=[]; seen.clear(); lap=1; ls.set("mb-deck",[]); ls.set("mb-seen",[]); ls.set("mb-lap",1); segSync(); reset();};
+$("sfxBtn").onclick=()=>{sound=!sound; ls.set("mb-sound",sound); segSync();};
+segSync(); reset();
+
+// ---------- online (Firebase) ----------
+if(!OL.isStudent){
+  const _o=open; open=function(){ _o(); OL.publish({w:cur.w,a:cur.a,near:near}); };
+  const _a=answer; answer=function(){ _a(); OL.closeRound(); };
+  OL.run({id:"mystery",floatTools:true,keepBoards:true,noReveal:false,scoreNote:"選對句子 +1；最快選對的人再 +1。"});
+} else {
+  OL.run({student:{round(r,n,mine){
+    const it=ITEMS.find(x=>x.w===r.w)||ITEMS[0], q=r.near?"What is this?":"What is that?";
+    const wrongA=it.a==="an"?"a":"an";
+    const others=ITEMS.filter(x=>x.w!==it.w).sort(()=>Math.random()-.5).slice(0,2);
+    const opts=[`It is ${it.a} ${it.w}.`,`It is ${wrongA} ${it.w}.`,...others.map(x=>`It is ${x.a} ${x.w}.`)].sort(()=>Math.random()-.5);
+    OL.mcq(n,mine,r.open,{picHTML:ART[it.w],q,zh:r.near?"這是什麼？（近的東西）":"那是什麼？（遠的東西）",opts,ans:`It is ${it.a} ${it.w}.`,say:q});
+  }}});
+}
+</script>
+
+</body></html>

@@ -7,7 +7,7 @@ const W=window;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const TEAMS=[{n:"Team A",c:"#e2581f"},{n:"Team B",c:"#1b8a8f"},{n:"Team C",c:"#7a4fc9"},{n:"Team D",c:"#2f6fd1"},{n:"Team E",c:"#c2185b"},{n:"Team F",c:"#3c8a2e"}];
+let TEAMS=[{n:"Team A",c:"#e2581f"},{n:"Team B",c:"#1b8a8f"},{n:"Team C",c:"#7a4fc9"},{n:"Team D",c:"#2f6fd1"},{n:"Team E",c:"#c2185b"},{n:"Team F",c:"#3c8a2e"}];
 const NOTEAM={n:"未分隊",c:"#9a8f87"};
 const teamOf=i=>TEAMS[i]||NOTEAM;
 const tOf=r=>(r&&Number.isInteger(r.team)&&r.team>=0)?r.team:-1;
@@ -63,6 +63,7 @@ const CSS=`
 #olDrawer .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #olDrawer .muted{color:#6e625a;font-size:.8rem;margin:0}
 body.ol-open{padding-right:340px}
+body.ol-open #olFloat{right:350px!important}
 @media (max-width:900px){body.ol-open{padding-right:0}}
 body.ol-host .team{display:none!important}
 .ol-prog{font-weight:900;font-size:1.1rem;font-variant-numeric:tabular-nums}
@@ -99,11 +100,21 @@ body.ol-host .team{display:none!important}
 #olStu .again button{border:2px solid #e2d6cb;background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
 #olStu .big{font-size:1.4rem;font-weight:900;line-height:1.5}
 #olMe{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1f2622;color:#fff;padding:8px 12px;border-radius:0 0 14px 14px;font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:800}
+#olMe>span:first-child{white-space:nowrap}
 #olMe .chip{border-radius:999px;padding:2px 12px;color:#fff}
 #olMe .sc{font-variant-numeric:tabular-nums;font-size:.9rem;opacity:.9}
-#olVerdict{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));border-radius:18px;padding:14px;text-align:center;color:#fff;font-weight:900;font-size:1.6rem;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:"Noto Sans TC",system-ui,sans-serif}
+#olVerdict{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));border-radius:18px;padding:14px;text-align:center;color:#fff;font-weight:900;font-size:1.6rem;z-index:57;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:"Noto Sans TC",system-ui,sans-serif}
 #olVerdict.ok{background:#1e9a5a}#olVerdict.no{background:#c9303f}#olVerdict.wait{background:#6e625a;font-size:1.2rem}
 #olVerdict small{display:block;font-size:.95rem;font-weight:600}
+#olQ{position:fixed;inset:52px 0 0 0;z-index:52;background:#fbf1ea;overflow:auto;padding:16px;font-family:"Noto Sans TC",system-ui,sans-serif;color:#1f2622}
+#olQ .qc{max-width:640px;margin:0 auto;background:#fff;border:2px solid #ecdcd0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+#olQ .pic{font-size:4.5rem;line-height:1;max-width:220px}#olQ .pic svg{width:180px;height:180px}
+#olQ .qq{font-size:1.8rem;font-weight:900}#olQ .zh{color:#6e625a}
+#olQ .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+#olQ .opts button{font:inherit;font-size:1.25rem;font-weight:800;border:3px solid #e2d6cb;background:#fff;border-radius:14px;padding:14px 10px;cursor:pointer;color:#1f2622}
+#olQ .opts button.right{border-color:#1e9a5a;background:#e4f6ec}#olQ .opts button.wrong{border-color:#c9303f;background:#fde6e8}
+#olQ .opts button:disabled{cursor:default}
+@media (max-width:480px){#olQ .opts{grid-template-columns:1fr}}
 body.ol-stu{padding-top:52px!important}
 body.ol-stu #cmBar,body.ol-stu .cm-verdict,body.ol-stu #cmVerdict{display:none!important}
 body.ol-closed .team button,body.ol-closed .ol-lockable button{pointer-events:none}
@@ -111,14 +122,22 @@ body.ol-closed .team button,body.ol-closed .ol-lockable button{pointer-events:no
 function addCSS(){const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);}
 
 const H=new URLSearchParams(location.hash.slice(1));
-const OL={TEAMS,teamOf,tOf,esc,tally,isStudent:!!H.get("room")};
+const OL={get TEAMS(){return TEAMS},teamOf,tOf,esc,tally,isStudent:!!H.get("room")};
 W.OL=OL;
+let customTeams=false;
+OL.setTeams=list=>{TEAMS=list.map(t=>({n:t.n,c:t.c}));customTeams=true;};
+const lab=i=>customTeams?String(i+1):TEAMS[i].n.slice(-1);
+/* first-correct team etc. for round n, from the students' answers */
+OL.teamResults=(D,n)=>{const R=D.roster||{},A=(D.answers&&D.answers["r"+n])||{};const by={};let first=-1,ft=Infinity,firstName="";
+  Object.keys(A).forEach(id=>{const t=tOf(R[id]);if(t<0)return;const a=A[id];(by[t]=by[t]||{ok:0,no:0,names:[]});if(a.ok){by[t].ok++;by[t].names.push(R[id].name);if((a.t||0)<ft){ft=a.t||0;first=t;firstName=R[id].name;}}else by[t].no++;});
+  return {first,firstName,correct:Object.keys(by).map(Number).filter(t=>by[t].ok>0),answered:Object.keys(by).map(Number),by};};
 
 /* ======================= TEACHER ======================= */
 function teacher(cfg){
   addCSS();
   let db=normDb(store.get("aq-db")),room=store.get("aq-room-"+cfg.id),F=null,D={};
-  const tools=document.querySelector(cfg.toolsSel||".tools")||document.body;
+  let tools=cfg.floatTools?null:document.querySelector(cfg.toolsSel||".tools");
+  if(!tools){tools=document.createElement("div");tools.id="olFloat";tools.style.cssText="position:fixed;top:8px;right:8px;z-index:44;display:flex;gap:6px;flex-wrap:wrap";document.body.appendChild(tools);}
   const bOpen=document.createElement("button");bOpen.className="ol-btn";bOpen.id="olOpen";bOpen.textContent="👥 分隊・排行";
   const bQR=document.createElement("button");bQR.className="ol-btn gold";bQR.id="olQR";bQR.textContent="📱 學生 QR";
   tools.insertBefore(bQR,tools.firstChild);tools.insertBefore(bOpen,tools.firstChild);
@@ -163,9 +182,12 @@ function teacher(cfg){
   let pending=null;
   OL.publish=async(round)=>{if(!F||!D.meta){pending=round;return null;}const n=(Number(D.cur)||0)+1;
     try{await F.patch("",{["rounds/r"+n]:Object.assign({open:true,t:TS},round),cur:n});}catch(e){showErr(e);}return n;};
-  OL.closeRound=async()=>{if(!F||!D.cur)return;try{await F.patch("rounds/r"+D.cur,{open:false});}catch(e){showErr(e);}};
+  OL.closeRound=async()=>{if(!F||!D.cur)return;cfg.onReveal&&cfg.onReveal();try{await F.patch("rounds/r"+D.cur,{open:false});}catch(e){showErr(e);}};
   OL.setState=(v)=>F?F.put("game",v).catch(()=>{}):null;
   OL.teamCount=()=>(D.meta&&D.meta.teams)||2;
+  OL.setTeamCount=k=>{if(!F)return;const R=D.roster||{},up={"meta/teams":k};Object.keys(R).forEach(id=>{if(tOf(R[id])>=k)up["roster/"+id+"/team"]=-1;});F.patch("",up).catch(showErr);};
+  OL.refresh=()=>render();
+  OL.qr=()=>{if(!db||!room)return settings();qrPop();};
   function render(){
     const meta=D.meta||{},nT=meta.teams||2,roster=D.roster||{},ids=Object.keys(roster);
     const r=D.rounds&&D.rounds["r"+D.cur],ans=(r&&D.answers&&D.answers["r"+D.cur])||{};
@@ -175,8 +197,8 @@ function teacher(cfg){
       $("olProg").textContent=`Round ${D.cur}：已作答 ${n} / ${ids.filter(id=>tOf(roster[id])>=0).length} 人，答對 ${ok} 人`+(r.open?"":"（已結束）");}
     else $("olProg").textContent=ids.length?`已加入 ${ids.length} 人`:"還沒有學生加入：按「📱 學生 QR」";
     if($("olReveal"))$("olReveal").disabled=!(r&&r.open);
-    const tc=$("olTC");tc.innerHTML="";
-    for(let k=2;k<=6;k++){const b=document.createElement("button");b.className="ol-btn sm"+(k===nT?" dark":"");b.textContent=k;
+    const tc=$("olTC");tc.innerHTML="";tc.parentElement.querySelector(".muted").hidden=!!cfg.fixedTeams;
+    if(!cfg.fixedTeams)for(let k=2;k<=Math.min(6,TEAMS.length);k++){const b=document.createElement("button");b.className="ol-btn sm"+(k===nT?" dark":"");b.textContent=k;
       b.onclick=()=>{if(!F)return;const up={"meta/teams":k};ids.forEach(id=>{if(tOf(roster[id])>=k)up["roster/"+id+"/team"]=-1;});F.patch("",up).catch(showErr);};tc.appendChild(b);}
     const waiting=ids.filter(id=>tOf(roster[id])<0).length;
     $("olSeatH").textContent=`學生分隊（${ids.length} 人${waiting?`，${waiting} 人待分隊`:""}）`;
@@ -184,14 +206,14 @@ function teacher(cfg){
     ids.sort((x,y)=>(tOf(roster[x])<0?0:1)-(tOf(roster[y])<0?0:1)||(roster[x].joined||0)-(roster[y].joined||0)).forEach(id=>{
       const t=tOf(roster[id]),row=document.createElement("div");row.className="ol-sr"+(t<0?" new":"");
       const nm=document.createElement("span");nm.className="nm";nm.textContent=roster[id].name;row.appendChild(nm);
-      for(let i=0;i<nT;i++){const b=document.createElement("button");b.className="ol-tb";b.style.setProperty("--c",TEAMS[i].c);b.textContent=TEAMS[i].n.slice(-1);b.title=TEAMS[i].n;
+      for(let i=0;i<nT;i++){const b=document.createElement("button");b.className="ol-tb";b.style.setProperty("--c",TEAMS[i].c);b.textContent=lab(i);b.title=TEAMS[i].n;
         b.setAttribute("aria-pressed",t===i);b.onclick=()=>F.put("roster/"+id+"/team",i).catch(showErr);row.appendChild(b);}
       const x=document.createElement("button");x.className="ol-x";x.textContent="✕";x.title="移除";
       x.onclick=()=>{if(confirm(`把「${roster[id].name}」從名單移除？`))F.put("roster/"+id,null).catch(showErr);};row.appendChild(x);seat.appendChild(row);});
     const lb=$("olLb");lb.innerHTML="";
     (cfg.teamBoard?cfg.teamBoard(D,T):T.tRank).forEach((t,i,arr)=>{const d=document.createElement("div");d.className="ol-lbr";d.style.background=t.c;
       d.innerHTML=`<span>${rankOf(arr,t,"pts")}</span><span>${esc(t.n)}<small>${t.members} 人${t.sub?" · "+esc(t.sub):""}</small></span><b>${esc(t.label!=null?t.label:t.pts)}</b>`;lb.appendChild(d);});
-    const su=$("olStuL");su.innerHTML="";
+    const su=$("olStuL");su.innerHTML="";su.hidden=su.previousElementSibling.hidden=!!cfg.noIndividual;
     T.sRank.forEach(s=>{const d=document.createElement("div");const a=ans[s.id];
       d.innerHTML=`<span>${rankOf(T.sRank,s,"pts")}</span><span><i class="ol-dot" style="background:${teamOf(s.team).c}"></i> ${esc(s.name)}</span><span>${r?(a?(a.ok?"○":"✕"):"…"):""}</span><b>${s.pts}</b>`;su.appendChild(d);});
   }
@@ -238,7 +260,7 @@ function student(cfg){
     v.className=ok===null?"wait":(ok?"ok":"no");v.innerHTML="";v.appendChild(document.createTextNode(ok===null?sub:(ok?"✔ 答對了！":"✘ 答錯了")));
     if(ok!==null){const s=document.createElement("small");s.textContent=sub||"等老師出下一題";v.appendChild(s);}};
   OL.clearVerdict=()=>{const v=$("olVerdict");if(v)v.remove();};
-  F.onchange=()=>{D=F.data;render();};
+  F.onchange=()=>{D=F.data;render();cfg.onData&&cfg.onData(D);};
   F.onstatus=s=>{if(s==="denied")ov.querySelector(".card").innerHTML='<div class="big">無法連線，請告訴老師。</div>';};
   F.start();
   setTimeout(()=>{if(!D.meta)ov.querySelector(".card").innerHTML=`<div class="big">找不到房間 ${esc(room)}，請重新掃老師的 QR Code。</div>`;},12000);
@@ -257,7 +279,7 @@ function student(cfg){
     if(cfg.custom){ov.hidden=true;cfg.custom(D,me,t);return;}
     if(!r){ov.hidden=false;ov.querySelector(".card").innerHTML='<div class="big">準備好了！等老師出題 👀</div>';return;}
     ov.hidden=true;
-    cfg.round(r,Number(D.cur),D.answers&&D.answers["r"+D.cur]&&D.answers["r"+D.cur][me]);
+    cfg.round(r,Number(D.cur),D.answers&&D.answers["r"+D.cur]&&D.answers["r"+D.cur][me],t);
   }
   function join(){
     bar.hidden=true;ov.hidden=false;
@@ -273,6 +295,64 @@ function student(cfg){
   }
 }
 
+OL.room=function(peerId){
+  const cbs=[];let list=[];
+  const api={
+    presence(obj){const F=OL.F&&OL.F();if(!F)return Promise.resolve();return F.put("peers/"+(typeof peerId==="function"?peerId():peerId),{p:JSON.stringify(obj),t:TS});},
+    onPeers(fn){cbs.push(fn);},
+    peers(){return list;},
+    _tick(D){const P=D.peers||{};const me=typeof peerId==="function"?peerId():peerId;
+      const peers=Object.keys(P).map(k=>{let pr=null;try{pr=JSON.parse(P[k].p);}catch(e){}return {peer:k,presence:pr,updatedAt:P[k].t||0,sameTab:k===me};});list=peers;
+      cbs.forEach(f=>{try{f({peers});}catch(e){console.error(e);}});}
+  };
+  return api;
+};
+/* ===== adapter for host-judged games whose tablets open a 4-digit code (Guillotine / Siege / Word Quest) ===== */
+OL.padGame=function(o){
+  // o:{id, teamName(i), colors, getG, show, showPad, openCode(code), onResults(D,res,n), scoreNote, teamBoard}
+  OL.setTeams(o.colors.map((c,i)=>({n:o.teamName(i),c})));
+  if(OL.isStudent){
+    let shown=0,cur=0,sent=0;
+    const v=document.getElementById("cpVerdict");
+    new MutationObserver(()=>{if(!cur||sent===cur||v.hidden)return;const ok=v.classList.contains("ok"),no=v.classList.contains("no");if(!ok&&!no)return;sent=cur;OL.answer(cur,{ok});}).observe(v,{attributes:true,childList:true});
+    OL.run({student:{round(r,n,mine,t){
+      if(shown!==n){shown=n;cur=0;OL.clearVerdict();o.showPad();const sel=document.getElementById("cpTeam");sel.value=String(t);sel.disabled=true;
+        o.openCode(String(r.code));cur=n;const nx=document.getElementById("cpNext");if(nx)nx.hidden=true;window.scrollTo(0,0);}
+      if(mine)sent=n;
+      document.querySelectorAll("#cpCard button").forEach(b=>{if(mine||!r.open)b.disabled=true;});
+      if(!mine&&!r.open)OL.verdict(null,"這題已經結束，等下一題");else if(r.open||mine)OL.clearVerdict();
+    }}});
+    return;
+  }
+  let lastPub=null;
+  OL.hostPublish=()=>{const G=o.getG();if(G&&G.q&&G.q.code&&G.q.code!==lastPub){lastPub=G.q.code;OL.publish({code:G.q.code});}};
+  OL.run({id:o.id,fixedTeams:true,keepBoards:true,floatTools:true,scoreNote:o.scoreNote,teamBoard:o.teamBoard,
+    onData:D=>{const G=o.getG();if(!G||G.over||!G.q)return;const n=Number(D.cur),r=D.rounds&&D.rounds["r"+n];if(!r||Number(r.code)!==G.q.code)return;o.onResults(D,OL.teamResults(D,n),n);},
+    progress:(D,T)=>{const G=o.getG();if(!G)return "請先在大螢幕設定隊伍數並開始遊戲";const n=Number(D.cur);if(!n)return "等老師出題";const res=OL.teamResults(D,n);
+      return `Round ${n}：${res.first>=0?"最快答對 "+TEAMS[res.first].n+"（"+res.firstName+"）":"還沒有人答對"}；答對的隊：${res.correct.map(i=>i+1).join("、")||"—"}`;}});
+};
+/* simple multiple-choice card on the student tablet: q={pic,q,zh,opts,ans(null = any answer counts),say} */
+let mcqN=0;
+OL.mcq=function(n,mine,open,q){
+  let box=document.getElementById("olQ");if(!box){box=document.createElement("div");box.id="olQ";document.body.appendChild(box);}
+  box.hidden=false;
+  if(mcqN!==n){mcqN=n;OL.clearVerdict();
+    box.innerHTML=`<div class="qc"><div class="pic"></div><div class="qq"></div><div class="zh"></div><div class="opts"></div>${q.say?'<button class="ol-btn" id="olSay">🔊 再聽一次</button>':""}</div>`;
+    const pic=box.querySelector(".pic");if(q.picHTML)pic.innerHTML=q.picHTML;else pic.textContent=q.pic||"";
+    box.querySelector(".qq").textContent=q.q||"";box.querySelector(".zh").textContent=q.zh||"";
+    const op=box.querySelector(".opts");
+    q.opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>{
+      const ok=q.ans==null?true:o===q.ans;op.querySelectorAll("button").forEach(x=>{x.disabled=true;if(q.ans!=null&&x.textContent===q.ans)x.classList.add("right");});
+      if(!ok)b.classList.add("wrong");else if(q.ans==null)b.classList.add("right");
+      OL.answer(n,{ok,c:o});OL.verdict(q.ans==null?true:ok,q.ans==null?"已送出":"");};op.appendChild(b);});
+    const sb=document.getElementById("olSay");if(sb)sb.onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q.say);u.lang="en-US";u.rate=.85;speechSynthesis.speak(u);}catch(e){}};
+    window.scrollTo(0,0);
+  }
+  const bs=box.querySelectorAll(".opts button");
+  if(mine||!open)bs.forEach(x=>{x.disabled=true;if(q.ans!=null&&x.textContent===q.ans&&!open)x.classList.add("right");if(mine&&x.textContent===mine.c&&!x.classList.contains("right"))x.classList.add(mine.ok?"right":"wrong");});
+  if(mine)OL.verdict(q.ans==null?true:!!mine.ok,q.ans==null?"已送出":"");else if(!open)OL.verdict(null,"這題已經結束，等下一題");
+};
+OL.hideMcq=()=>{const b=document.getElementById("olQ");if(b)b.hidden=true;};
 OL.run=function(cfg){if(OL.isStudent)student(cfg.student||{});else teacher(cfg);};
 
 /* ===== adapter for the 4-digit "question-code" games (Showdown / Lab / Review / Battle) ===== */

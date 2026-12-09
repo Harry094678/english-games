@@ -1,0 +1,193 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>情緒 SEL 輪盤</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@800;900&family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<style>
+/* Layout: the wheel is the whole point — a big draggable disc on the left (inner emotion disc, outer coping-strategy ring, a yellow string pointer),
+   and a reading card on the right that says what the pointer lands on as a sentence. Stacks on phones.
+   Single deliberate theme: printed-cardboard classroom wheel on a warm desk. */
+:root{
+  color-scheme: light;
+  --desk:#efe6d6; --desk-2:#e4d7c1; --card:#fffdf8; --ink:#2b2a33; --muted:#6f6a63; --rim:#4f7fc9; --string:#f2d21b;
+  --joy:#f4b46a; --sad:#e8e17a; --fear:#acd46e; --surp:#86b9ea; --disg:#74c39d; --ang:#e89aab;
+  --round:"Zen Maru Gothic","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:radial-gradient(ellipse at 30% 20%,#f6efe3,transparent 60%),var(--desk);color:var(--ink);font-family:var(--body)}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--rim);outline-offset:2px}
+.wrap{max-width:1300px;margin:0 auto;padding-block:14px 26px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-family:var(--round);font-weight:900;font-size:clamp(1.5rem,3vw,2.2rem)}
+h1 small{font-family:var(--body);font-size:.85rem;font-weight:700;color:var(--muted);margin-left:8px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.stage{position:relative;width:100%;max-width:min(820px,calc(100vh - 110px));margin:0 auto;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 18px rgba(80,60,30,.25))}
+.grab{cursor:grab}.grabbing{cursor:grabbing}
+.side{display:flex;flex-direction:column;gap:12px}
+.read{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 4px 0 var(--desk-2);display:flex;flex-direction:column;gap:10px}
+.cat{align-self:flex-start;font-family:var(--round);font-weight:900;border-radius:999px;padding:3px 14px;font-size:1.05rem;background:var(--c)}
+.emo{font-family:"Nunito",var(--round);color:#24447a;font-weight:900;font-size:clamp(2.6rem,5vw,3.6rem);line-height:1}
+.lab{font-size:.85rem;font-weight:900;color:var(--muted)}
+.tip{font-family:"Nunito",var(--round);color:#24447a;font-weight:900;font-size:clamp(1.3rem,2.4vw,1.7rem);line-height:1.3;background:color-mix(in srgb,var(--c2) 45%,white);border-radius:14px;padding:8px 12px}
+.say{font-size:1.1rem;font-weight:700;line-height:1.7;border-top:2px dashed var(--desk-2);padding-top:10px}
+.say b{font-family:var(--round);font-size:1.25rem}
+.ctrl{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 0 var(--desk-2)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--ink);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:800}
+.btn.big{background:var(--ink);color:#fff;font-size:1.05rem}
+.btn.str{background:var(--string);border-color:#b99c00}
+.btn[aria-pressed="true"]{background:var(--rim);border-color:var(--rim);color:#fff}
+.emoen{font-family:var(--body);font-weight:700;font-size:clamp(1.05rem,1.8vw,1.25rem);color:var(--muted);line-height:1}
+.tipen{font-family:var(--body);font-weight:700;font-size:clamp(.95rem,1.6vw,1.1rem);color:var(--muted)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:5px 12px;font-weight:800}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.note{font-size:.82rem;color:var(--muted);margin:0;line-height:1.6}
+@media (max-width:980px){.main{grid-template-columns:1fr}.stage{max-width:min(640px,100%)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <h1>Feelings Wheel <span style="font-size:.55em;color:var(--muted)">情緒 SEL 輪盤</span><small>Spin the wheel! What do you feel? What can you do?</small></h1>
+  <div class="main">
+    <div class="stage" id="stage"><svg id="svg" viewBox="-510 -510 1020 1020" aria-label="情緒輪盤，可以拖曳轉動"></svg></div>
+    <div class="side">
+      <div class="read" id="read" aria-live="polite">
+        <span class="lab">I feel… 指標指到的心情</span>
+        <span class="cat" id="rCat"></span>
+        <div class="emo" id="rEmo"></div><div class="emoen" id="rEmoEn"></div>
+        <span class="lab">I can… 我可以這樣做</span>
+        <div class="tip" id="rTip"></div><div class="tipen" id="rTipEn"></div>
+        <div class="say" id="rSay"></div><button class="btn" id="readBtn">🗣 Read in English 唸英文</button>
+      </div>
+      <div class="ctrl">
+        <div class="row"><button class="btn big" id="spinAll">🎡 Spin all 全部一起轉</button><button class="btn" id="resetBtn">↺ Reset 歸位</button><button class="btn" id="sndBtn" aria-pressed="true">🔊 聲音</button></div>
+        <div class="row"><button class="btn" id="spinC">Center 轉中心</button><button class="btn" id="spinE">Feelings 轉內圈</button><button class="btn" id="spinO">Ways 轉外圈</button><button class="btn str" id="spinPtr">➰ Pointer 轉指標</button></div>
+        <div class="row"><span class="lab" style="align-self:center">Words 輪盤文字</span><div class="seg" id="langSeg"><button data-v="both">EN + 中</button><button data-v="en">English</button><button data-v="zh">中文</button></div></div>
+        <p class="note">三個圈圈和指標都可以分開轉：按住<b>中心的情緒類</b>、<b>內圈的心情</b>、<b>外圈的方法</b>或<b>黃色指標</b>拖曳就能轉，用力甩一下會自己轉。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS=[
+ {n:"開心類",en:"Happy",ee:["happy", "joyful", "excited", "relieved", "satisfied", "touched"],se:["Feel the happiness", "Share joy with friends", "Do a happy dance", "Say why I'm happy", "Share with friends", "Laugh together", "Close eyes, feel calm", "Tell myself it's OK", "Enjoy the moment", "Thank kind people", "Thank others for help", "Thank myself"],c:"#f4b46a",e:["開心","快樂","興奮","安心","滿足","感動"],
+  s:["感受快樂心情","跟朋友分享喜悅","做快樂的動作","分享快樂的原因","和朋友一起分享","和大家一起笑","閉眼感受平靜","告訴自己沒事","感受當下幸福","感謝對我好的人","謝謝別人的幫助","謝謝自己的努力"]},
+ {n:"悲傷類",en:"Sad",ee:["sad", "disappointed", "lonely", "down", "teary", "hurt"],se:["Listen to a nice song", "Talk about my feelings", "Think of good things", "It's OK. Try again!", "Feel loved", "Tell friends or family", "Talk to someone I trust", "See the bright side", "Talk to someone", "It's OK to cry", "Say why I'm sad"],c:"#e8e17a",e:["難過","失望","孤單","沮喪","想哭","傷心"],
+  s:["聽一首好聽的歌","找人聊聊心情","想想好的事情","沒關係再做一次","想像被愛包圍","和朋友或家人說","找信任的人訴說","想想美好的一面","找人說一說","勇敢的哭出來","找人說為何傷心"]},
+ {n:"恐懼類",en:"Scared",ee:["scared", "nervous", "worried", "anxious", "timid", "panicked"],se:["Write a feelings diary", "Ask a friend to stay", "Say what I'm afraid of", "Find ways to relax", "Tell myself it's OK", "Think of a solution", "Comfort myself", "Stop and breathe", "Think positive", "Ask an adult for help"],c:"#acd46e",e:["害怕","緊張","擔心","焦慮","膽怯","恐慌"],
+  s:["寫下心情日記","找好友陪伴我","說出害怕的原因","找降低緊張的方法","告訴自己沒事","想想解決的方法","安慰自己別擔心","停下來深呼吸","用正向的想法","尋求大人的協助"]},
+ {n:"驚訝類",en:"Surprised",ee:["startled", "amazed", "surprised", "delighted", "shocked", "confused"],se:["Say how I feel", "Take a deep breath", "Tell an adult", "Find out what happened", "Calm down and think", "Learn the reason", "Do something else", "Share the surprise", "Ask what happened", "Accept changes slowly"],c:"#86b9ea",e:["驚嚇","詫異","意外","驚喜","震驚","困惑"],
+  s:["把感受說出來","深呼吸一下","找大人說出感受","弄清楚發生的事","冷靜下來想一想","了解事情的原因","轉移注意力","分享心中的驚喜","問清楚發生什麼事","慢慢接受改變"]},
+ {n:"厭惡類",en:"Disgusted",ee:["impatient", "grossed out", "fed up", "disgusted", "bothered", "irritated"],se:["Find what bothers me", "Stay away from it", "Say what I don't like", "Notice my body", "Tell others my feelings", "Eat a snack", "Think of good points", "Smell something nice", "Say why I'm upset", "Wash my face", "Take a break"],c:"#74c39d",e:["不耐煩","噁心","厭煩","反感","嫌棄","討厭"],
+  s:["找出讓我不舒服的原因","遠離讓我討厭的事","說出不喜歡的原因","注意身體的反應","告訴別人我的感受","吃東西換心情","想一想好的地方","聞一聞香香的東西","說出為何不舒服","到洗手台洗洗臉","自我調整休息一下"]},
+ {n:"憤怒類",en:"Angry",ee:["angry", "furious", "annoyed", "grumpy", "sulky", "mad"],se:["Go outside", "Calm myself down", "Walk away", "Talk to a teacher", "Close eyes and breathe", "Tear up scrap paper", "Think from their side", "Think of good things", "Write my feelings", "Say what I think", "Exercise outside", "Speak calmly"],c:"#e89aab",e:["生氣","憤怒","煩躁","不爽","生悶氣","氣憤"],
+  s:["走到戶外看風景","自己冷靜一下","離開現場","找老師聊一下","閉眼深呼吸","拿廢紙用力撕碎","交換角色想一想","想一想好事情","寫下心情","表達自己的想法","戶外運動一下","我會冷靜好好說"]}
+];
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const R={cat:196,emoIn:202,emoOut:318,strIn:328,strOut:494,rim:504};
+// stack characters along the radius, each upright with its top facing outward (like the printed wheel)
+function radial(t,m,rIn,rOut,maxFs,weight,dx){const ch=[...t],n=ch.length,room=rOut-rIn-12,step=Math.min(maxFs*1.04,room/n),fs=Math.min(maxFs,step/1.02),r0=(rIn+rOut)/2+(n-1)*step/2;
+  return `<g transform="rotate(${m}) translate(${dx||0} 0)" font-family="Noto Sans TC,sans-serif" font-weight="${weight}" font-size="${fs.toFixed(1)}" fill="#2b2a33" text-anchor="middle" dominant-baseline="central">`+ch.map((c,i)=>`<text y="${(-(r0-i*step)).toFixed(1)}">${c}</text>`).join("")+`</g>`;}
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pt=(r,a)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
+function sector(r1,r2,a1,a2,fill,stroke){
+  const [x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1),lg=a2-a1>180?1:0;
+  const d=r1>0?`M${x1} ${y1}A${r2} ${r2} 0 ${lg} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${lg} 0 ${x4} ${y4}Z`:`M0 0L${x1} ${y1}A${r2} ${r2} 0 ${lg} 1 ${x2} ${y2}Z`;
+  return `<path d="${d}" fill="${fill}" stroke="${stroke||"#fff"}" stroke-width="2"/>`;
+}
+const tint=(hex,t)=>{const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,m=c=>Math.round(c+(255-c)*t);return `rgb(${m(r)},${m(g)},${m(b)})`;};
+// flat lists with local angles
+const EMO=[],STR=[];
+CATS.forEach((c,ci)=>{const a0=ci*60;
+  c.e.forEach((e,k)=>EMO.push({ci,t:e,en:c.ee[k],a1:a0+k*10,a2:a0+(k+1)*10}));
+  const w=60/c.s.length; c.s.forEach((s,k)=>STR.push({ci,t:s,en:c.se[k],a1:a0+k*w,a2:a0+(k+1)*w}));});
+let lang=ls.get("sel-lang","both");
+// English reads along the radius from the inside out; dx shifts it sideways inside the slice
+function radialEn(t,m,rIn,rOut,fs,dx,weight){const room=rOut-rIn-14,est=t.length*fs*.56,fit=est>room?`textLength="${room}" lengthAdjust="spacingAndGlyphs"`:"";
+  return `<g transform="rotate(${m}) translate(${dx||0} ${-(rIn+rOut)/2}) rotate(-90)"><text text-anchor="middle" dominant-baseline="central" font-family="Nunito,Noto Sans TC,sans-serif" font-weight="${weight||800}" font-size="${fs}" fill="#24447a" ${fit}>${t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</text></g>`;}
+
+function build(){
+  let cat=`<circle r="${R.cat+3}" fill="#fff"/>`;
+  CATS.forEach((c,ci)=>{cat+=sector(0,R.cat,ci*60,ci*60+60,c.c);});
+  CATS.forEach((c,ci)=>{const m=ci*60+30;cat+=`<g transform="rotate(${m})">${lang!=="en"?`<text y="${lang==="both"?-84:-118}" text-anchor="middle" dominant-baseline="middle" font-family="Zen Maru Gothic,Noto Sans TC,sans-serif" font-weight="900" font-size="${lang==="both"?24:38}" fill="#2b2a33" stroke="#fff" stroke-width="7" paint-order="stroke">${c.n}</text>`:""}${lang!=="zh"?`<text y="${lang==="both"?-128:-122}" text-anchor="middle" dominant-baseline="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="32" fill="#24447a" stroke="#fff" stroke-width="6" paint-order="stroke" ${c.en.length*32*.58>(lang==="both"?104:118)?`textLength="${lang==="both"?104:118}" lengthAdjust="spacingAndGlyphs"`:""}>${c.en}</text>`:""}</g>`;});
+  let emo=`<circle r="${R.emoOut+6}" fill="#4f7fc9"/><circle r="${R.emoOut+2}" fill="#fff"/>`;
+  EMO.forEach(e=>{emo+=sector(R.emoIn,R.emoOut,e.a1,e.a2,tint(CATS[e.ci].c,.45),"#fff");});
+  EMO.forEach(e=>{const m=(e.a1+e.a2)/2;
+    if(lang==="zh") emo+=radial(e.t,m,R.emoIn,R.emoOut,31,900);
+    else if(lang==="en") emo+=radialEn(e.en,m,R.emoIn,R.emoOut,25,0,900);
+    else emo+=radialEn(e.en,m,R.emoIn,R.emoOut,21,-7,900)+radial(e.t,m,R.emoIn,R.emoOut,13,700,12);});
+  let outer=`<circle r="${R.rim}" fill="#4f7fc9"/><circle r="${R.strOut+2}" fill="#fff"/>`;
+  STR.forEach(s=>{outer+=sector(R.strIn,R.strOut,s.a1,s.a2,tint(CATS[s.ci].c,.15),"#fff");});
+  STR.forEach(s=>{const m=(s.a1+s.a2)/2;
+    if(lang==="zh") outer+=radial(s.t,m,R.strIn,R.strOut,21,700);
+    else if(lang==="en") outer+=radialEn(s.en,m,R.strIn,R.strOut,17,0,800);
+    else outer+=radialEn(s.en,m,R.strIn,R.strOut,15,-6,800)+radial(s.t,m,R.strIn,R.strOut,11,500,9);});
+  const ptr=`<g id="ptr"><line x1="0" y1="0" x2="0" y2="-505" stroke="transparent" stroke-width="44" class="grab"/><line x1="0" y1="0" x2="0" y2="-505" stroke="#c9a900" stroke-width="9" stroke-linecap="round"/><line x1="0" y1="0" x2="0" y2="-505" stroke="var(--string)" stroke-width="6" stroke-linecap="round"/><path d="M0 -508 l-14 26 h28z" fill="#f2d21b" stroke="#a88a00" stroke-width="3"/></g>`;
+  $("svg").innerHTML=`<g id="g_o" class="grab">${outer}</g><g id="g_e" class="grab">${emo}</g><g id="g_c" class="grab">${cat}</g>${ptr}<circle r="17" fill="#d4a92a" stroke="#8a6a10" stroke-width="4"/><circle r="6" fill="#fff3c0"/>`;
+}
+
+// ---------- state & physics: three discs (c = center, e = emotion ring, o = outer ring) + pointer p, all independent ----------
+const KEYS=["c","e","o","p"];
+const S={rot:{c:0,e:0,o:0,p:-15},v:{c:0,e:0,o:0,p:0}}; let snd=ls.get("sel-snd",true);
+let drag=null, raf=0, wasSpinning=false;
+const norm=a=>((a%360)+360)%360;
+function apply(){ ["c","e","o"].forEach(k=>$("g_"+k).setAttribute("transform",`rotate(${S.rot[k]})`)); $("ptr").setAttribute("transform",`rotate(${S.rot.p})`); readout(); }
+const at=(list,k)=>{const a=norm(S.rot.p-S.rot[k]);return list.find(x=>a>=x.a1&&a<x.a2)||list[0];};
+let curEn="";
+const CATL=CATS.map((c,ci)=>({ci,a1:ci*60,a2:ci*60+60}));
+let lastKey="";
+function readout(){
+  const c=CATS[at(CATL,"c").ci], e=at(EMO,"e"), s=at(STR,"o"), key=c.n+e.t+s.t;
+  if(key===lastKey) return; if(lastKey) tick(); lastKey=key;
+  $("rCat").innerHTML=`${c.en} <small style="font-size:.7em;font-weight:700">${c.n}</small>`; $("rCat").style.setProperty("--c",c.c); $("rEmo").textContent=e.en; $("rEmoEn").textContent=e.t;
+  $("rTip").textContent=s.en; $("rTip").style.setProperty("--c2",CATS[s.ci].c); $("rTipEn").textContent=s.t;
+  curEn=`I feel ${e.en}. I can: ${s.en.replace(/[.!]$/,"")}.`;
+  $("rSay").innerHTML=`<b>I feel ${e.en}.</b><br><b>I can: ${s.en.replace(/[.!]$/,"")}.</b><br><span style="color:var(--muted);font-size:.85em">我現在覺得${e.t}，我可以${s.t}。</span>`;
+}
+let ctx=null,lastTick=0;
+const audio=()=>{ if(!ctx&&snd){try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(ctx&&ctx.state==="suspended") ctx.resume(); };
+function tick(){ if(!snd) return; const now=performance.now(); if(now-lastTick<45) return; lastTick=now;
+  try{ audio(); if(!ctx) return; const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(); o.type="triangle"; o.frequency.value=1500+Math.random()*300; g.gain.setValueAtTime(.06,t); g.gain.exponentialRampToValueAtTime(.0001,t+.04); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+.05);}catch(e){} }
+function ding(){ if(!snd||!ctx) return; try{const t=ctx.currentTime;[784,1047].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.1);g.gain.exponentialRampToValueAtTime(.12,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.1+.4);o.connect(g).connect(ctx.destination);o.start(t+i*.1);o.stop(t+i*.1+.45);});}catch(e){} }
+function loop(){
+  let moving=false;const F=.982;
+  KEYS.forEach(k=>{ if(drag&&drag.k===k) return; if(Math.abs(S.v[k])>.03){S.rot[k]+=S.v[k];S.v[k]*=F;moving=true;} else S.v[k]=0; });
+  apply();
+  if(moving||drag) raf=requestAnimationFrame(loop); else { raf=0; if(wasSpinning){wasSpinning=false;ding();} }
+}
+const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
+function svgPt(ev){ const r=$("svg").getBoundingClientRect(); const x=(ev.clientX-r.left)/r.width*1020-510, y=(ev.clientY-r.top)/r.height*1020-510; return {x,y,r:Math.hypot(x,y),a:Math.atan2(x,-y)*180/Math.PI}; }
+$("svg").addEventListener("pointerdown",ev=>{
+  const p=svgPt(ev); if(p.r>R.rim+8) return;
+  let k=ev.target.closest("#ptr")||p.r<24?"p":p.r<=R.cat+4?"c":p.r<=R.emoOut+6?"e":"o";
+  drag={k,last:p.a,t:performance.now(),v:0}; S.v[k]=0; $("svg").setPointerCapture(ev.pointerId); $("stage").classList.add("grabbing");
+  audio(); kick(); ev.preventDefault();
+});
+$("svg").addEventListener("pointermove",ev=>{
+  if(!drag) return; const p=svgPt(ev); let d=p.a-drag.last; d=((d+540)%360)-180; drag.last=p.a;
+  const now=performance.now(),dt=Math.max(8,now-drag.t); drag.t=now; drag.v=drag.v*.6+(d/dt*16.7)*.4; S.rot[drag.k]+=d;
+});
+function end(){ if(!drag) return; const v=Math.max(-40,Math.min(40,drag.v));
+  if(performance.now()-drag.t<=90){ S.v[drag.k]=v; if(Math.abs(v)>4) wasSpinning=true; }
+  drag=null; $("stage").classList.remove("grabbing"); kick(); }
+$("svg").addEventListener("pointerup",end); $("svg").addEventListener("pointercancel",end);
+
+const rnd=()=>(14+Math.random()*16)*(Math.random()<.5?-1:1);
+const spin=ks=>{ audio(); ks.forEach(k=>S.v[k]=rnd()); wasSpinning=true; kick(); };
+$("spinAll").onclick=()=>spin(["c","e","o","p"]);
+$("spinC").onclick=()=>spin(["c"]); $("spinE").onclick=()=>spin(["e"]); $("spinO").onclick=()=>spin(["o"]); $("spinPtr").onclick=()=>spin(["p"]);
+$("resetBtn").onclick=()=>{ S.rot={c:0,e:0,o:0,p:-15}; S.v={c:0,e:0,o:0,p:0}; apply(); };
+function syncBtns(){ $("langSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===lang)); $("sndBtn").setAttribute("aria-pressed",snd); $("sndBtn").textContent=snd?"🔊 聲音":"🔇 靜音"; }
+$("sndBtn").onclick=()=>{ snd=!snd; ls.set("sel-snd",snd); syncBtns(); };
+$("langSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{lang=b.dataset.v;ls.set("sel-lang",lang);build();syncBtns();apply();});
+$("readBtn").onclick=()=>{try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(curEn);u.lang="en-US";u.rate=.85;sy.speak(u);}catch(e){}};
+build(); syncBtns(); apply();
+</script>
+
+</body></html>

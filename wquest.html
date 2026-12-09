@@ -1,0 +1,1549 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Word Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Layout: big screen = question stage (prompt + answer area + side controls) above a race board — one lane per team across 10 level gates.
+   Tablet (#pad) = team picker + code keypad + one question. Single theme by choice: night-blue quest map with gold stars. */
+:root{
+  color-scheme: light;
+  --night:#1f2a5c; --night-2:#2b3a78; --card:#ffffff; --paper:#f4f6fd; --ink:#1c2340; --muted:#5d6584; --line:#d6dcf0;
+  --gold:#f5b81c; --gold-ink:#5a3e00; --accent:#3b5bdb; --good:#1e9a5a; --bad:#c9303f;
+  --display:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","Baloo 2",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 50% -20%,#3b4c9b 0,transparent 60%),var(--night);color:var(--ink);font-family:var(--body);font-size:16px}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:16px;padding-block:14px 26px;display:flex;flex-direction:column;gap:14px}
+.title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#fff}
+.title h1{margin:0;font-family:var(--display);font-size:2rem;line-height:1}
+.title h1 b{color:var(--gold)}
+.title small{display:block;color:#c9d1f5;font-size:.85rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;font-size:.95rem}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.small{padding:5px 12px;font-size:.85rem}
+.btn:disabled{opacity:.4;cursor:default}
+.panel{background:var(--card);border-radius:18px;padding:16px}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:6px 12px;font-weight:800}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.note{font-size:.85rem;color:var(--muted);margin:0}
+.lab{font-weight:800}
+
+.setup{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.names input{font:inherit;padding:7px 10px;border:2px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+
+/* stage */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:stretch}
+.qcard{background:var(--card);border-radius:18px;padding:16px 20px;display:flex;flex-direction:column;gap:10px;min-width:0;border:4px solid var(--gold)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.kind{font-family:var(--display);font-weight:800;color:var(--muted);letter-spacing:.05em}
+.who{font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--tc,var(--ink))}
+.qmain{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.speaker{width:96px;height:96px;border-radius:50%;border:0;background:var(--night);color:#fff;font-size:2.6rem;box-shadow:0 5px 0 #121a3d}
+.speaker:active{transform:translateY(3px);box-shadow:0 2px 0 #121a3d}
+.prompt{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,2.6vw,2rem);line-height:1.15}
+.prompt small{display:block;font-family:var(--body);font-size:.95rem;font-weight:500;color:var(--muted)}
+.clue{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,4.5vw,3rem);letter-spacing:.12em;overflow-wrap:anywhere}
+.clue .gap{color:var(--bad);border-bottom:4px solid var(--bad)}
+.zhhint{font-weight:700;color:var(--accent)}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.opt{background:#fff;border:3px solid var(--line);border-radius:14px;padding:12px 8px;font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,2.1vw,1.6rem);line-height:1.15;overflow-wrap:anywhere}
+.opt.zh{font-family:var(--body);font-weight:700;font-size:clamp(1rem,1.8vw,1.25rem)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right,.slots.right{border-color:var(--good);background:#e2f5ea}
+.opt.wrong,.slots.wrong{border-color:var(--bad);background:#fde6e8}
+.slots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;border:3px solid var(--line);border-radius:14px;padding:10px 6px;min-height:60px}
+.slot{width:clamp(26px,3.4vw,36px);height:clamp(36px,4.4vw,46px);border-bottom:3px solid var(--muted);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,2.5vw,1.7rem)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{width:clamp(40px,4.6vw,50px);height:clamp(44px,5vw,54px);border-radius:12px;border:2px solid var(--accent);background:#fff;font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,2.4vw,1.7rem)}
+.tile:disabled{opacity:.22;cursor:default}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.status{font-family:var(--display);font-weight:800;font-size:clamp(1rem,2vw,1.4rem);min-height:1.3em}
+.status .w{color:var(--accent)}
+.side{display:flex;flex-direction:column;gap:8px}
+.codebox{background:#0f1636;color:#fff;border-radius:14px;padding:8px;text-align:center;font-weight:800;font-size:.85rem}
+.codebox b{display:block;font-family:var(--display);font-size:2.4rem;letter-spacing:.18em;color:var(--gold);line-height:1.05}
+.roundinfo{color:#fff;text-align:center;font-family:var(--display);font-weight:800}
+.marks{background:var(--card);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.marks .lab{font-size:.85rem}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.chip{border:2px solid var(--tc);background:#fff;color:var(--tc);border-radius:10px;padding:5px 0;font-family:var(--display);font-weight:800}
+.chip[aria-pressed="true"]{background:var(--tc);color:#fff}
+.chip:disabled{opacity:.35}
+
+/* race board */
+.race{background:var(--night-2);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.rhead,.lane{display:grid;grid-template-columns:150px repeat(10,minmax(34px,1fr)) 64px;gap:4px;align-items:center;min-width:620px}
+.rhead span{color:#c9d1f5;font-size:.72rem;font-weight:800;text-align:center;line-height:1.1}
+.rhead span.boss{color:var(--gold)}
+.lane{background:rgba(255,255,255,.06);border-radius:12px;padding:4px 6px}
+.lane.now{background:rgba(245,184,28,.25);outline:2px solid var(--gold)}
+.lane.done{background:rgba(30,154,90,.3)}
+.lname{color:#fff;font-weight:800;font-family:var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--tc);flex:none;display:grid;place-items:center;font-size:.65rem;color:#fff;border:2px solid #fff}
+.gate{height:30px;border-radius:8px;background:rgba(255,255,255,.1);position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding-bottom:3px}
+.gate.clear{background:var(--tc);opacity:.9}
+.gate.here{background:#fff;outline:3px solid var(--tc)}
+.gate .pip{width:6px;height:6px;border-radius:50%;background:#c9d1f5}
+.gate .pip.on{background:var(--tc)}
+.gate .star{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:.8rem;line-height:1}
+.lscore{color:#fff;font-family:var(--display);font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.lane.just{animation:flash .9s}
+@keyframes flash{30%{background:rgba(245,184,28,.6)}}
+
+.overlay{position:fixed;inset:0;background:rgba(10,14,40,.6);display:grid;place-items:center;z-index:30;padding:16px}
+.overlay .box{background:var(--card);border-radius:20px;padding:20px;max-width:640px;width:100%;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.overlay h2{margin:0;font-family:var(--display);font-size:1.8rem}
+.rank div{font-family:var(--display);font-weight:800;font-size:1.3rem}
+.qrbox{width:220px;height:220px;display:grid;place-items:center;margin:0 auto}
+.qrbox svg{width:100%;height:100%}
+
+/* tablet */
+.pad{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.codeview{font-family:var(--display);font-weight:800;font-size:3rem;letter-spacing:.3em;text-align:center;background:#fff;border:3px solid var(--line);border-radius:14px;padding:4px;margin:10px 0}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keys button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 0;font-family:var(--display);font-weight:800;font-size:1.8rem}
+.keys button.go{background:var(--gold);border-color:var(--gold)}
+.verdict{border-radius:16px;padding:16px;text-align:center;color:#fff;font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.2}
+.verdict.ok{background:var(--good)} .verdict.no{background:var(--bad)}
+.verdict small{display:block;font-size:1rem;font-family:var(--body)}
+#cpTeam{font:inherit;font-weight:800;padding:4px 8px;border-radius:8px;border:2px solid var(--line)}
+
+@media (max-width:900px){.stage{grid-template-columns:1fr}}
+@media (max-width:520px){.qmain{grid-template-columns:1fr}.speaker{margin:0 auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap" id="app">
+  <div class="title">
+    <div><h1>Word <b>Quest</b> 分隊闖關</h1><small>國小英語基本字 · 十關拼讀與聽力 · 各隊比賽誰先抵達終點</small></div>
+    <div class="tools" id="gameTools" hidden>
+      <button class="btn small gold" id="qrBtn">📱 學生平板 QR</button>
+      <button class="btn small" id="modeBtn">🔀 作答方式</button>
+      <button class="btn small" id="sfxBtn">🔔 音效：開</button>
+      <button class="btn small" id="setupBtn">⚙ 重新設定</button>
+      <button class="btn small bad" id="endBtn">結束遊戲</button>
+    </div>
+  </div>
+
+  <section class="panel setup" id="setup">
+    <h2 style="margin:0;font-family:var(--display)">開一場分隊闖關賽</h2>
+    <div><span class="lab">隊伍數</span><br><div class="seg" id="nSeg"></div></div>
+    <div><span class="lab">每一關要答對幾題才過關？</span><br><div class="seg" id="needSeg"><button data-v="2">2 題（快）</button><button data-v="3" aria-pressed="true">3 題</button><button data-v="4">4 題（慢）</button></div></div>
+    <div><span class="lab">作答方式（遊戲中也可以切換）</span><br><div class="seg" id="modeSeg"><button data-v="0" aria-pressed="true">👆 輪流：各隊輪流在大螢幕作答</button><button data-v="1">📱 平板：全部隊伍同時用平板作答</button></div></div>
+    <div><span class="lab">隊名</span><div class="names" id="names"></div></div>
+    <div class="tools"><button class="btn gold" id="startBtn" style="font-size:1.2rem">開始闖關 ▶</button><button class="btn" id="resumeBtn" hidden>繼續上次的比賽</button><button class="btn" id="studentBtn">📱 我是學生：輸入題目代碼</button></div>
+    <p class="note">十關由易到難：聽音選字 → 補字母 → 聽英選中 → 長字 → 拼字 → 大魔王。輪流模式：題目難度跟著輪到的那一隊目前的關卡。平板模式：學生掃 QR Code（不用登入）輸入題目代碼作答，老師在大螢幕點選答對的隊伍再按「結算」，答對的隊伍一起前進。最先過完第 10 關的隊伍獲勝。</p>
+  </section>
+
+  <section id="game" hidden style="flex-direction:column;gap:14px">
+    <div class="stage">
+      <div class="qcard" id="qcard"></div>
+      <div class="side">
+        <div class="codebox" id="codebox"></div>
+        <div class="roundinfo" id="roundInfo"></div>
+        <div class="marks" id="marks" hidden><span class="lab">平板答對的隊伍（點選）</span><div class="chips" id="chips"></div><button class="btn good" id="settleBtn">✔ 結算這一題</button></div>
+        <button class="btn gold" id="nextBtn">下一題 ▶</button>
+        <div class="tools" id="lvPick" hidden style="justify-content:center"><span style="color:#fff;font-weight:800;font-size:.85rem">題目難度</span><select id="lvSel" style="font:inherit;font-weight:800;border-radius:8px;padding:3px 6px"></select></div>
+      </div>
+    </div>
+    <div class="race" id="race"></div>
+  </section>
+
+  <section class="pad" id="pad" hidden>
+    <div class="panel" id="cpEntry">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><strong style="font-family:var(--display);font-size:1.5rem">📱 輸入題目代碼</strong><label style="font-weight:800">我是 <select id="cpTeam"></select></label></div>
+      <div class="codeview" id="cpView">_ _ _ _</div>
+      <div class="keys" id="cpKeys"></div>
+      <p class="note" id="cpMsg">看大螢幕上的 4 位數「題目代碼」，輸入後按「看題目」。</p>
+    </div>
+    <div class="panel" id="cpQ" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center"><strong id="cpTeamLbl" style="font-family:var(--display);font-size:1.4rem"></strong></div>
+      <div id="cpCard" style="margin-top:10px"></div>
+      <div class="verdict" id="cpVerdict" hidden></div>
+      <button class="btn primary" id="cpNext" style="margin-top:12px">輸入下一題代碼 ▶</button>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="online.js"></script>
+<script>
+const ARTIFACT_URL="https://claude.ai/artifact/T6YA3jgBAop8bXqtQRkv2U";
+const DATA = `able=能夠的
+about=關於；大約
+above=在…上方
+abroad=在國外
+accept=接受
+accident=意外
+across=橫越
+act=行動；表演
+action=動作
+active=活躍的
+activity=活動
+actor=男演員
+actress=女演員
+add=加
+address=地址
+adult=成人
+afraid=害怕的
+after=在…之後
+afternoon=下午
+again=再一次
+against=反對；靠著
+age=年齡
+ago=以前
+agree=同意
+air=空氣
+airplane=飛機
+airport=機場
+all=全部
+almost=幾乎
+along=沿著
+already=已經
+also=也
+always=總是
+am=是
+America=美國
+American=美國人；美國的
+and=和
+angry=生氣的
+animal=動物
+another=另一個
+answer=回答；答案
+ant=螞蟻
+any=任何
+anyone=任何人
+anything=任何事
+apartment=公寓
+appear=出現
+apple=蘋果
+April=四月
+are=是
+arm=手臂
+around=在…周圍
+arrive=到達
+art=美術；藝術
+as=作為；如同
+ask=問
+at=在
+August=八月
+aunt=阿姨；姑姑
+autumn=秋天
+away=離開；遠離
+baby=嬰兒
+back=背部；回來
+bad=壞的
+bag=袋子
+bake=烘烤
+bakery=麵包店
+ball=球
+banana=香蕉
+band=樂團
+bank=銀行
+baseball=棒球
+basket=籃子
+basketball=籃球
+bat=球棒；蝙蝠
+bath=洗澡
+bathroom=浴室
+be=是
+beach=海灘
+bear=熊
+beautiful=美麗的
+because=因為
+become=變成
+bed=床
+bedroom=臥室
+bee=蜜蜂
+beef=牛肉
+before=在…之前
+begin=開始
+behind=在…後面
+believe=相信
+bell=鈴；鐘
+below=在…下方
+beside=在…旁邊
+between=在…之間
+bicycle=腳踏車
+big=大的
+bike=腳踏車
+bird=鳥
+birthday=生日
+bite=咬
+black=黑色
+blackboard=黑板
+blind=瞎的
+block=街區；積木
+blow=吹
+blue=藍色
+boat=船
+body=身體
+book=書
+bookstore=書店
+bored=感到無聊的
+boring=無聊的
+born=出生
+borrow=借入
+boss=老闆
+both=兩者都
+bottle=瓶子
+bottom=底部
+bowl=碗
+box=盒子
+boy=男孩
+brave=勇敢的
+bread=麵包
+break=打破；休息
+breakfast=早餐
+bridge=橋
+bright=明亮的
+bring=帶來
+brother=兄弟
+brown=棕色
+brush=刷子；刷
+bug=小蟲
+build=建造
+burn=燃燒
+bus=公車
+business=生意
+busy=忙碌的
+but=但是
+butter=奶油
+butterfly=蝴蝶
+buy=買
+by=藉由；在…旁
+cake=蛋糕
+call=打電話；叫
+camera=相機
+camp=露營
+can=能；罐頭
+candle=蠟燭
+candy=糖果
+cap=帽子
+car=汽車
+card=卡片
+care=關心
+careful=小心的
+carry=攜帶
+case=情況；盒子
+cat=貓
+catch=抓住
+cause=原因；造成
+celebrate=慶祝
+cellphone=手機
+cent=分（錢）
+center=中心
+chair=椅子
+chalk=粉筆
+chance=機會
+change=改變；零錢
+cheap=便宜的
+check=檢查
+cheese=起司
+chicken=雞；雞肉
+child=小孩
+children=小孩們
+China=中國
+Chinese=中文
+chocolate=巧克力
+choose=選擇
+chopsticks=筷子
+Christmas=聖誕節
+church=教堂
+circle=圓圈
+city=城市
+class=班級；課
+classmate=同學
+classroom=教室
+clean=乾淨的；打掃
+clear=清楚的
+clerk=店員
+clever=聰明的
+climb=爬
+clock=時鐘
+close=關；接近的
+clothes=衣服
+cloudy=多雲的
+club=社團
+coat=外套
+coffee=咖啡
+cold=冷的；感冒
+collect=收集
+color=顏色
+come=來
+comfortable=舒服的
+common=常見的
+computer=電腦
+convenient=方便的
+cook=煮；廚師
+cookie=餅乾
+cool=涼爽的；酷的
+copy=影印；抄寫
+corner=角落
+correct=正確的
+cost=花費
+couch=沙發
+count=數數
+country=國家；鄉下
+course=課程
+cousin=堂表兄弟姊妹
+cover=覆蓋；封面
+cow=母牛
+crayon=蠟筆
+crazy=瘋狂的
+cross=穿越
+cry=哭
+culture=文化
+cup=杯子
+cut=切
+cute=可愛的
+dance=跳舞
+danger=危險
+dangerous=危險的
+dark=黑暗的
+date=日期
+daughter=女兒
+day=天
+dead=死的
+dear=親愛的
+December=十二月
+decide=決定
+delicious=美味的
+dentist=牙醫
+desk=書桌
+dictionary=字典
+die=死
+different=不同的
+difficult=困難的
+dinner=晚餐
+dirty=髒的
+dish=盤子；菜餚
+do=做
+doctor=醫生
+dog=狗
+doll=洋娃娃
+dollar=元
+door=門
+down=向下
+dozen=一打
+draw=畫
+dream=夢
+dress=洋裝
+drink=喝
+drive=開車
+driver=司機
+drop=掉落
+dry=乾的
+duck=鴨子
+during=在…期間
+each=每個
+ear=耳朵
+early=早的
+earth=地球
+east=東方
+easy=簡單的
+eat=吃
+egg=蛋
+eight=八
+eighteen=十八
+eighty=八十
+either=任一
+elephant=大象
+eleven=十一
+else=其他的
+email=電子郵件
+end=結束
+English=英文
+enjoy=享受
+enough=足夠的
+enter=進入
+eraser=橡皮擦
+evening=傍晚
+ever=曾經
+every=每一個
+everyone=每個人
+everything=每件事
+exam=考試
+example=例子
+excellent=優秀的
+excited=感到興奮的
+exciting=令人興奮的
+excuse=原諒；藉口
+exercise=運動；練習
+expensive=昂貴的
+eye=眼睛
+face=臉
+fact=事實
+factory=工廠
+fail=失敗
+fall=秋天；掉落
+family=家庭
+famous=有名的
+fan=扇子；粉絲
+far=遠的
+farm=農場
+farmer=農夫
+fast=快的
+fat=胖的
+father=爸爸
+favorite=最喜歡的
+February=二月
+feel=感覺
+festival=節日
+fever=發燒
+few=很少的
+fifteen=十五
+fifty=五十
+fight=打架
+fill=裝滿
+finally=最後
+find=找到
+fine=好的
+finger=手指
+finish=完成
+fire=火
+first=第一
+fish=魚
+fisherman=漁夫
+five=五
+floor=地板；樓層
+flower=花
+fly=飛；蒼蠅
+follow=跟隨
+food=食物
+foot=腳
+for=為了
+foreign=外國的
+forget=忘記
+fork=叉子
+forty=四十
+four=四
+fourteen=十四
+free=自由的；免費的
+fresh=新鮮的
+Friday=星期五
+friend=朋友
+friendly=友善的
+frog=青蛙
+from=從；來自
+front=前面
+fruit=水果
+full=飽的；滿的
+fun=樂趣
+funny=好笑的
+future=未來
+game=遊戲；比賽
+garden=花園
+gas=瓦斯；汽油
+get=得到
+ghost=鬼
+gift=禮物
+girl=女孩
+give=給
+glad=高興的
+glass=玻璃；玻璃杯
+glasses=眼鏡
+glove=手套
+glue=膠水
+go=去
+goal=目標
+good=好的
+goodbye=再見
+grade=年級；成績
+grandfather=祖父
+grandmother=祖母
+grass=草
+gray=灰色
+great=很棒的
+green=綠色
+ground=地面
+group=團體；組
+grow=成長
+guava=芭樂
+guess=猜
+guitar=吉他
+guy=傢伙
+gym=體育館
+habit=習慣
+hair=頭髮
+half=一半
+hall=大廳
+Halloween=萬聖節
+ham=火腿
+hamburger=漢堡
+hand=手
+handsome=英俊的
+happen=發生
+happy=快樂的
+hard=困難的；努力地
+hardworking=努力的
+hat=帽子
+hate=討厭
+have=有
+he=他
+head=頭
+headache=頭痛
+health=健康
+healthy=健康的
+hear=聽到
+heart=心
+heat=熱
+heavy=重的
+hello=哈囉
+help=幫忙
+helpful=有幫助的
+her=她（的）
+here=這裡
+hers=她的東西
+herself=她自己
+hi=嗨
+hide=躲藏
+high=高的
+hike=健行
+hill=小山
+him=他
+himself=他自己
+his=他的
+history=歷史
+hit=打
+hobby=嗜好
+hold=握著；舉辦
+holiday=假日
+home=家
+homework=回家作業
+honest=誠實的
+hope=希望
+horse=馬
+hospital=醫院
+hot=熱的
+hotel=旅館
+hour=小時
+house=房子
+housewife=家庭主婦
+how=如何
+however=然而
+hundred=百
+hungry=餓的
+hurry=趕快
+hurt=受傷
+husband=丈夫
+ice=冰
+idea=主意
+if=如果
+important=重要的
+in=在…裡面
+inside=在裡面
+interest=興趣
+interested=感興趣的
+interesting=有趣的
+Internet=網路
+into=進入
+invite=邀請
+is=是
+island=島
+it=它
+its=它的
+jacket=夾克
+January=一月
+jeans=牛仔褲
+job=工作
+jog=慢跑
+join=加入
+joke=笑話
+joy=喜悅
+juice=果汁
+July=七月
+jump=跳
+June=六月
+just=只是；剛剛
+keep=保持
+key=鑰匙
+kick=踢
+kid=小孩
+kill=殺
+kind=種類；親切的
+king=國王
+kiss=親吻
+kitchen=廚房
+kite=風箏
+knee=膝蓋
+knife=刀子
+know=知道
+lake=湖
+lamp=燈
+land=陸地
+language=語言
+large=大的
+last=最後的；上一個
+late=晚的；遲到
+later=稍後
+laugh=笑
+lawyer=律師
+lazy=懶惰的
+lead=帶領
+leader=領導者
+learn=學習
+least=最少
+leave=離開
+left=左邊
+leg=腿
+lemon=檸檬
+lend=借出
+less=較少
+lesson=課
+let=讓
+letter=信；字母
+library=圖書館
+lie=說謊；躺
+life=生活；生命
+light=光；輕的
+like=喜歡
+line=線；排隊
+lion=獅子
+lip=嘴唇
+list=清單
+listen=聽
+little=小的；少的
+live=住
+lonely=寂寞的
+long=長的
+look=看
+lose=遺失；輸
+loud=大聲的
+love=愛
+lovely=可愛的
+low=低的
+lucky=幸運的
+lunch=午餐
+machine=機器
+mad=發瘋的；生氣的
+mail=郵件
+mailman=郵差
+make=做
+man=男人
+many=許多
+map=地圖
+March=三月
+mark=記號
+marker=麥克筆
+market=市場
+married=已婚的
+math=數學
+matter=事情；要緊
+May=五月
+maybe=也許
+me=我
+meal=一餐
+mean=意思是
+meat=肉
+medicine=藥
+medium=中等的
+meet=遇見
+meeting=會議
+menu=菜單
+middle=中間
+milk=牛奶
+mind=介意；頭腦
+minute=分鐘
+miss=想念；錯過
+mistake=錯誤
+modern=現代的
+moment=片刻
+Monday=星期一
+money=錢
+monkey=猴子
+month=月
+moon=月亮
+more=更多
+morning=早上
+most=最多
+mother=媽媽
+motorcycle=機車
+mountain=山
+mouse=老鼠
+mouth=嘴巴
+move=移動；搬家
+movie=電影
+much=很多
+museum=博物館
+music=音樂
+must=必須
+my=我的
+myself=我自己
+name=名字
+national=國家的
+near=在…附近
+neck=脖子
+need=需要
+never=從不
+new=新的
+news=新聞
+newspaper=報紙
+next=下一個
+nice=好的
+night=晚上
+nine=九
+nineteen=十九
+ninety=九十
+no=不
+noise=噪音
+noisy=吵鬧的
+noodle=麵條
+noon=中午
+north=北方
+nose=鼻子
+not=不
+note=筆記
+notebook=筆記本
+nothing=沒有東西
+notice=注意
+November=十一月
+now=現在
+number=數字
+nurse=護理師
+October=十月
+of=…的
+off=離開；關掉
+office=辦公室
+officer=警官
+often=常常
+oil=油
+old=老的；舊的
+on=在…上面
+once=一次
+one=一
+only=只有
+open=打開
+or=或者
+orange=柳橙；橘色
+order=點餐；順序
+other=其他的
+our=我們的
+ours=我們的東西
+ourselves=我們自己
+out=外面
+outside=在外面
+over=在…上方；結束
+own=自己的
+page=頁
+paint=油漆；畫
+pair=一雙
+pants=褲子
+papaya=木瓜
+paper=紙
+parent=父母
+park=公園
+part=部分
+party=派對
+pass=通過；傳遞
+past=過去
+pay=付錢
+peach=桃子
+pear=梨子
+pen=原子筆
+pencil=鉛筆
+people=人們
+perhaps=也許
+person=人
+pet=寵物
+piano=鋼琴
+pick=挑選；摘
+picnic=野餐
+picture=圖片；照片
+pie=派
+piece=片；塊
+pig=豬
+pink=粉紅色
+pizza=披薩
+place=地方
+plan=計畫
+planet=行星
+plant=植物；種植
+plate=盤子
+play=玩
+player=選手
+playground=遊樂場；操場
+please=請
+pleasure=榮幸；樂趣
+pocket=口袋
+point=點；指
+police=警察
+polite=有禮貌的
+pool=游泳池
+poor=貧窮的；可憐的
+popcorn=爆米花
+popular=受歡迎的
+pork=豬肉
+possible=可能的
+pound=磅
+practice=練習
+pray=祈禱
+prepare=準備
+present=禮物；現在
+pretty=漂亮的
+price=價格
+prince=王子
+princess=公主
+problem=問題
+program=節目；計畫
+proud=驕傲的
+public=公共的
+pull=拉
+purple=紫色
+push=推
+put=放
+queen=皇后
+question=問題
+quick=快的
+quiet=安靜的
+quiz=小考
+rabbit=兔子
+race=比賽
+radio=收音機
+rain=雨；下雨
+rainbow=彩虹
+rainy=下雨的
+read=讀
+ready=準備好的
+real=真的
+really=真正地
+reason=理由
+red=紅色
+refrigerator=冰箱
+remember=記得
+repeat=重複
+report=報告
+rest=休息
+restaurant=餐廳
+restroom=洗手間
+rice=米飯
+rich=有錢的
+ride=騎
+right=右邊；正確的
+ring=戒指；響
+rise=上升
+river=河
+road=路
+robot=機器人
+rock=岩石
+room=房間
+rope=繩子
+rose=玫瑰
+round=圓的
+row=排；划船
+rule=規則
+ruler=尺
+run=跑
+sad=難過的
+safe=安全的
+sale=拍賣
+salt=鹽
+same=相同的
+sandwich=三明治
+Saturday=星期六
+save=拯救；存錢
+say=說
+scared=害怕的
+school=學校
+science=自然科學
+scooter=機車；滑板車
+screen=螢幕
+sea=海
+season=季節
+seat=座位
+second=第二；秒
+secretary=祕書
+see=看見
+seldom=很少
+sell=賣
+send=寄
+sentence=句子
+September=九月
+serious=嚴重的；認真的
+seven=七
+seventeen=十七
+seventy=七十
+several=幾個
+shape=形狀
+share=分享
+shark=鯊魚
+sharp=尖銳的
+she=她
+sheep=綿羊
+ship=船
+shirt=襯衫
+shoe=鞋子
+shop=商店
+short=短的；矮的
+shorts=短褲
+should=應該
+shoulder=肩膀
+shout=大叫
+show=表演；展示
+shy=害羞的
+sick=生病的
+side=邊
+sidewalk=人行道
+sing=唱歌
+singer=歌手
+sir=先生
+sister=姊妹
+sit=坐
+six=六
+sixteen=十六
+sixty=六十
+size=尺寸
+skirt=裙子
+sky=天空
+sleep=睡覺
+slow=慢的
+small=小的
+smart=聰明的
+smell=聞
+smile=微笑
+smoke=煙；抽菸
+snack=點心
+snake=蛇
+snow=雪
+so=所以
+soccer=足球
+socks=襪子
+sofa=沙發
+some=一些
+someone=某人
+something=某事
+sometimes=有時候
+son=兒子
+song=歌
+sorry=抱歉的
+sound=聲音
+soup=湯
+south=南方
+space=太空；空間
+speak=說
+special=特別的
+spell=拼字
+spend=花費
+spoon=湯匙
+sport=運動
+spring=春天
+square=正方形；廣場
+stair=樓梯
+stamp=郵票
+stand=站
+star=星星
+start=開始
+station=車站
+stay=停留
+still=仍然
+stomach=胃
+stop=停止
+store=商店
+story=故事
+strange=奇怪的
+stranger=陌生人
+strawberry=草莓
+street=街道
+string=細繩
+strong=強壯的
+student=學生
+study=讀書
+stupid=笨的
+subject=科目
+success=成功
+sugar=糖
+summer=夏天
+sun=太陽
+Sunday=星期日
+sunny=晴朗的
+supermarket=超市
+sure=確定的
+surprise=驚喜
+sweater=毛衣
+sweet=甜的
+swim=游泳
+swing=鞦韆；搖擺
+table=桌子
+tail=尾巴
+Taiwan=臺灣
+take=拿；搭乘
+talk=談話
+tall=高的
+tape=膠帶
+taste=嚐；味道
+taxi=計程車
+tea=茶
+teach=教
+teacher=老師
+team=隊伍
+teenager=青少年
+telephone=電話
+television=電視
+tell=告訴
+temple=寺廟
+ten=十
+tennis=網球
+terrible=可怕的
+test=測驗
+than=比
+thank=感謝
+that=那個
+the=這；那
+their=他們的
+them=他們
+then=然後
+there=那裡
+these=這些
+they=他們
+thin=瘦的
+thing=東西
+think=想
+third=第三
+thirsty=口渴的
+thirteen=十三
+thirty=三十
+this=這個
+those=那些
+thousand=千
+three=三
+throat=喉嚨
+through=穿過
+throw=丟
+Thursday=星期四
+ticket=票
+tidy=整齊的
+tiger=老虎
+time=時間
+tired=累的
+to=到
+toast=吐司
+today=今天
+toe=腳趾
+together=一起
+toilet=馬桶
+tomato=番茄
+tomorrow=明天
+tonight=今晚
+too=也；太
+tool=工具
+tooth=牙齒
+top=頂端
+topic=主題
+touch=觸摸
+towel=毛巾
+town=城鎮
+toy=玩具
+traffic=交通
+train=火車
+trash=垃圾
+treat=對待；請客
+tree=樹
+trip=旅行
+trouble=麻煩
+truck=卡車
+true=真的
+try=嘗試
+Tuesday=星期二
+turn=轉
+turtle=烏龜
+twelve=十二
+twenty=二十
+twice=兩次
+two=二
+type=類型；打字
+typhoon=颱風
+ugly=醜的
+umbrella=雨傘
+uncle=叔叔；舅舅
+under=在…下面
+understand=了解
+unhappy=不開心的
+uniform=制服
+until=直到
+up=向上
+us=我們
+use=使用
+useful=有用的
+usually=通常
+vacation=假期
+vegetable=蔬菜
+very=非常
+video=影片
+visit=拜訪
+voice=聲音
+wait=等
+waiter=男服務生
+waitress=女服務生
+wake=醒來
+walk=走路
+wall=牆壁
+want=想要
+warm=溫暖的
+wash=洗
+watch=看；手錶
+water=水
+watermelon=西瓜
+way=路；方法
+we=我們
+weak=虛弱的
+wear=穿；戴
+weather=天氣
+Wednesday=星期三
+week=星期；週
+weekend=週末
+welcome=歡迎
+well=很好地
+west=西方
+wet=溼的
+whale=鯨魚
+what=什麼
+when=何時
+where=哪裡
+which=哪一個
+white=白色
+who=誰
+whose=誰的
+why=為什麼
+wife=妻子
+will=將會
+win=贏
+wind=風
+window=窗戶
+windy=風大的
+winter=冬天
+wish=希望；願望
+with=和…一起
+without=沒有
+woman=女人
+wonderful=很棒的
+word=字
+work=工作
+worker=工人
+world=世界
+worry=擔心
+write=寫
+writer=作家
+wrong=錯的
+year=年
+yellow=黃色
+yes=是
+yesterday=昨天
+yet=還沒；已經
+you=你
+young=年輕的
+your=你的
+yours=你的東西
+yourself=你自己
+zebra=斑馬
+zero=零
+zoo=動物園`;
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TEAMC=["#e8641b","#2a7bd4","#8a3fc4","#1e9a5a","#d6342b","#0e8a9a","#c2185b","#a07a00","#3949ab","#6d8f1a","#ad4f00","#00796b","#9c27b0","#546e7a","#b8860b"];
+
+// ---------- words + levels ----------
+const words = DATA.split("\n").map(l=>{const [w,zh]=l.split("=");return {w:w.trim(),zh:(zh||"").trim()};}).filter(x=>x.w.length>=2);
+const GROUPS={v1:["a","e","i","o","u"],v2:["ee","ea","ai","ay","oa","oo","ou","ow","oi","oy","ie"],r:["ar","er","ir","or","ur"],c2:["ch","sh","th","ck","ph","wh","ng"]};
+const LEVELS=[
+  {t:"聽音選字・短",types:["listen"],len:[2,4],n:4},
+  {t:"聽音選字",types:["listen"],len:[3,6],n:6},
+  {t:"補字母",types:["missing"],len:[3,6],n:4},
+  {t:"聽英選中",types:["meaning"],len:[2,8],n:4},
+  {t:"聽音選字・長",types:["listen"],len:[5,12],n:6},
+  {t:"補字母・長",types:["missing"],len:[6,12],n:4},
+  {t:"拼字・短",types:["spell"],len:[2,4]},
+  {t:"拼字・中",types:["spell"],len:[5,6]},
+  {t:"綜合挑戰",types:["listen","missing","meaning","spell"],len:[3,8],n:6},
+  {t:"大魔王・長字拼寫",types:["spell","missing"],len:[7,12],n:4,boss:true}
+];
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+function bandPool(lv){const [a,b]=lv.len;let p=words.filter(x=>x.w.length>=a&&x.w.length<=b);if(p.length<8)p=words;return p;}
+function missingSpan(w){
+  const lw=w.toLowerCase(),c=[];
+  for(const [cat,list] of Object.entries(GROUPS))for(const g of list){let i=lw.indexOf(g);while(i>=0){c.push({cat,g,i});i=lw.indexOf(g,i+1);}}
+  if(!c.length)return null;
+  const two=c.filter(x=>x.g.length===2);
+  const s=(two.length&&Math.random()<.65)?pick(two):pick(c);
+  return {...s,opts:shuffle([s.g,...shuffle(GROUPS[s.cat].filter(g=>g!==s.g)).slice(0,3)])};
+}
+function makeQ(li){
+  const lv=LEVELS[li], P=bandPool(lv);
+  let t,type,tries=0;
+  do{ t=pick(P); type=pick(lv.types); tries++;
+    if(type==="meaning"&&!t.zh) continue;
+    if(type==="missing"&&!missingSpan(t.w)) continue;
+    break;
+  }while(tries<100);
+  if(type==="meaning"&&!t.zh) type="listen";
+  if(type==="missing"&&!missingSpan(t.w)) type="listen";
+  const q={type,t,level:li}, n=lv.n||4;
+  if(type==="listen"){
+    const s=t.w.toLowerCase();
+    const near=words.filter(x=>x.w.toLowerCase()!==s).map(x=>{const o=x.w.toLowerCase();let sc=0;if(o[0]===s[0])sc+=2;if(Math.abs(o.length-s.length)<=1)sc+=1;if(o.slice(-2)===s.slice(-2))sc+=1;const d=lev(o,s);if(d<=2)sc+=3;else if(d<=3)sc+=1;return {x,sc:sc+Math.random()*1.5};}).sort((a,b)=>b.sc-a.sc).slice(0,n-1).map(o=>o.x);
+    q.opts=shuffle([t,...near]).map(x=>({k:x.w,label:x.w})); q.ans=t.w;
+  }else if(type==="meaning"){
+    const seen=new Set([t.zh]),dis=[];
+    for(const o of shuffle(words)){if(o.zh&&!seen.has(o.zh)&&o.w!==t.w){seen.add(o.zh);dis.push(o);}if(dis.length===n-1)break;}
+    q.opts=shuffle([t,...dis]).map(x=>({k:x.w,label:x.zh,zh:true})); q.ans=t.w;
+  }else if(type==="missing"){
+    q.m=missingSpan(t.w); q.ans=q.m.g; q.opts=q.m.opts.map(g=>({k:g,label:g}));
+  }else{
+    q.ans=t.w.toLowerCase(); const extra=[]; const abc="abcdefghijklmnopqrstuvwxyz";
+    for(let i=0;i<(q.ans.length<=4?2:3);i++) extra.push(abc[Math.floor(Math.random()*26)]);
+    q.tiles=shuffle([...q.ans,...extra]);
+  }
+  return q;
+}
+// question codes: tablets rebuild the same question from 4 digits, offline
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function withSeed(seed,fn){const o=Math.random;Math.random=mulberry32(Math.imul(seed,2654435761)>>>0);try{return fn();}finally{Math.random=o;}}
+const newCode=li=>1000+li*900+Math.floor(Math.random()*900);
+const codeQ=c=>{c=Number(c);if(!Number.isInteger(c)||c<1000||c>9999)return null;const li=Math.floor((c-1000)/900);if(li>9)return null;const q=withSeed(c,()=>makeQ(li));q.code=c;return q;};
+
+// ---------- sound ----------
+const SFX=(()=>{
+  let ctx=null,on=store.get("wqt-sfx")!==false;
+  function ac(){ if(!ctx){const A=window.AudioContext||window.webkitAudioContext; if(!A) return null; ctx=new A();} if(ctx.state==="suspended") ctx.resume(); return ctx; }
+  function tone(f,t0,d,type,vol,f2){const c=ac();if(!c||!on)return;const t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.16,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05);}
+  const P={click:()=>tone(700,0,.05,"triangle",.08),question:()=>{tone(660,0,.1,"triangle",.12);tone(880,.12,.18,"triangle",.12);},
+    right:()=>{tone(784,0,.12,"triangle",.18);tone(1047,.1,.25,"triangle",.18);},wrong:()=>{tone(196,0,.18,"sawtooth",.12);tone(147,.18,.3,"sawtooth",.12);},
+    step:()=>{tone(523,0,.08,"square",.08);tone(659,.08,.1,"square",.08);},
+    level:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2,"triangle",.17));},
+    win:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.14,.3,"triangle",.17));}};
+  return {play(k,d){const go=()=>{try{P[k]&&P[k]()}catch(e){}};d?setTimeout(go,d):go();},get on(){return on},toggle(){on=!on;store.set("wqt-sfx",on);if(on)P.click();return on;}};
+})();
+function speak(t){ try{const s=window.speechSynthesis;if(!s||!t)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;s.speak(u);}catch(e){} }
+
+// ---------- question renderer (big screen and tablet share it) ----------
+const KIND={listen:"聽音選字",spell:"聽音拼字",missing:"補字母",meaning:"聽英選中"};
+function renderQ(q,box,onAnswer,opts){
+  opts=opts||{}; box.innerHTML="";
+  const t=q.t, zh=t.zh?`<div class="zhhint">中文：${esc(t.zh)}</div>`:"";
+  let p="";
+  if(q.type==="listen") p=`<p class="prompt">Listen and choose.<small>按喇叭聽單字，選出正確的拼字。</small></p>`;
+  else if(q.type==="meaning") p=`<p class="prompt">What does it mean?<small>按喇叭聽單字，選出中文意思。</small></p>`;
+  else if(q.type==="spell") p=`<p class="prompt">Listen and spell.<small>聽單字，點字母拼出來（${t.w.length} 個字母）。</small></p>${zh}`;
+  else { const w=t.w,i=q.m.i,L=q.m.g.length; p=`<p class="prompt">Fill in the letters.<small>聽單字，選出空格裡的字母。</small></p><div class="clue">${esc(w.slice(0,i))}<span class="gap">${"_".repeat(L)}</span>${esc(w.slice(i+L))}</div>${zh}`; }
+  const main=document.createElement("div"); main.className="qmain";
+  const sp=document.createElement("button"); sp.className="speaker"; sp.textContent="🔊"; sp.setAttribute("aria-label","再聽一次"); sp.onclick=()=>speak(t.w);
+  const pr=document.createElement("div"); pr.innerHTML=`<div class="kind">第 ${q.level+1} 關・${LEVELS[q.level].t}・${KIND[q.type]}</div>${p}`;
+  main.append(sp,pr); box.appendChild(main);
+  const done=(ok,picked)=>{ onAnswer(ok,picked); };
+  if(q.type!=="spell"){
+    const g=document.createElement("div"); g.className="opts";
+    q.opts.forEach((o,k)=>{const b=document.createElement("button");b.className="opt"+(o.zh?" zh":"");b.id=(opts.prefix||"")+"o"+k;b.textContent=o.label;b.dataset.k=o.k;
+      b.disabled=!!opts.locked;
+      b.onclick=()=>{ g.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(x.dataset.k===q.ans)x.classList.add("right");}); const ok=o.k===q.ans; if(!ok)b.classList.add("wrong"); done(ok,o.label); };
+      g.appendChild(b);});
+    if(opts.reveal) g.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.k===q.ans)x.classList.add("right");});
+    box.appendChild(g); return;
+  }
+  const word=q.ans, n=word.length, typed=[];
+  const slots=document.createElement("div"); slots.className="slots";
+  for(let i=0;i<n;i++){const s=document.createElement("span");s.className="slot";slots.appendChild(s);}
+  const tiles=document.createElement("div"); tiles.className="tiles";
+  const send=document.createElement("button"); send.className="btn primary small"; send.textContent="送出 ✔"; send.id=(opts.prefix||"")+"send";
+  const sync=()=>{[...slots.children].forEach((s,i)=>s.textContent=typed[i]?typed[i].ch:"");send.disabled=typed.length!==n||!!opts.locked;};
+  q.tiles.forEach((ch,i)=>{const b=document.createElement("button");b.className="tile";b.id=(opts.prefix||"")+"t"+i;b.textContent=ch;b.disabled=!!opts.locked;b.onclick=()=>{if(typed.length>=n)return;typed.push({ch,b});b.disabled=true;sync();};tiles.appendChild(b);});
+  const back=document.createElement("button"); back.className="btn small"; back.textContent="⌫ 退一格"; back.onclick=()=>{const x=typed.pop();if(x)x.b.disabled=false;sync();};
+  const clr=document.createElement("button"); clr.className="btn small"; clr.textContent="清除"; clr.onclick=()=>{while(typed.length)typed.pop().b.disabled=false;sync();};
+  send.onclick=()=>{ const s=typed.map(x=>x.ch).join(""), ok=s===word; slots.classList.add(ok?"right":"wrong"); tiles.querySelectorAll("button").forEach(b=>b.disabled=true); [back,clr,send].forEach(b=>b.disabled=true); done(ok,s); };
+  const bar=document.createElement("div"); bar.className="bar"; bar.append(back,clr,send);
+  if(opts.reveal){ [...slots.children].forEach((s,i)=>s.textContent=word[i]); slots.classList.add("right"); box.append(slots); return; }
+  box.append(slots,tiles,bar); sync();
+}
+
+// ---------- game state ----------
+let G=null, setupN=4, setupNeed=3, setupMode=0;
+function newGame(){
+  const names=Array.from({length:15},(_,i)=>($("nm"+i).value||"").trim()||`第 ${i+1} 隊`);
+  G={need:setupNeed,mode:setupMode?"tablet":"turn",teams:names.slice(0,setupN).map(nm=>({nm,level:0,prog:0,right:0,done:false,finishAt:0})),
+     turn:0,q:null,phase:"idle",round:0,marks:[],msg:"",over:false,just:-1,finishers:0,lvOverride:-1};
+  show("game"); nextQ();
+}
+const save=()=>{ if(G) store.set("wqt-game",G); };
+const unfinished=()=>G.teams.map((t,i)=>i).filter(i=>!G.teams[i].done);
+function nextTurn(from){ const n=G.teams.length; for(let k=0;k<n;k++){const i=(from+k)%n; if(!G.teams[i].done) return i;} return -1; }
+function qLevel(){
+  if(G.mode==="turn") return G.teams[G.turn].level;
+  if(G.lvOverride>=0) return G.lvOverride;
+  return Math.min(...unfinished().map(i=>G.teams[i].level));
+}
+function nextQ(){
+  if(!G||G.over) return;
+  if(G.mode==="turn"){ const i=nextTurn(G.phase==="idle"?G.turn:G.turn+1); if(i<0) return finish(); G.turn=i; }
+  const li=Math.min(9,qLevel()), code=newCode(li);
+  G.q=withSeed(code,()=>makeQ(li)); G.q.code=code; G.round++; G.marks=[]; G.just=-1;
+  G.phase="ask"; G.msg = G.mode==="turn" ? `👆 輪到 ${G.teams[G.turn].nm}，直接在大螢幕作答！` : "📱 各隊用平板輸入題目代碼作答，答完舉起平板。";
+  SFX.play("question"); setTimeout(()=>speak(G.q.t.w),450); sync();
+}
+function advance(i){
+  const t=G.teams[i]; t.right++; t.prog++; G.just=i;
+  if(t.prog>=G.need){ t.prog=0; t.level++; SFX.play("level",300);
+    if(t.level>=10){ t.done=true; t.level=10; G.finishers++; t.finishAt=G.finishers; return `🏆 ${t.nm} 抵達終點！`; }
+    return `🎉 ${t.nm} 過關！進入第 ${t.level+1} 關`; }
+  SFX.play("step",250); return `⭐ ${t.nm} 前進一格`;
+}
+function turnAnswer(ok,picked){
+  if(!G||G.phase!=="ask"||G.mode!=="turn") return;
+  const i=G.turn;
+  if(ok){ SFX.play("right"); G.msg=`✔ 答對！${advance(i)}`; }
+  else { SFX.play("wrong"); G.msg=`✘ ${G.teams[i].nm} 答錯了，正確答案：${G.q.t.w}${G.q.t.zh?"（"+G.q.t.zh+"）":""}`; }
+  G.phase="result"; if(!unfinished().length) return finish(); sync();
+}
+function settle(){
+  if(!G||G.phase!=="ask"||G.mode!=="tablet") return;
+  const msgs=G.marks.filter(i=>!G.teams[i].done).map(i=>advance(i));
+  if(msgs.length){ SFX.play("right"); G.msg=`✔ ${msgs.length} 隊答對：`+msgs.join("　"); } else { SFX.play("wrong"); G.msg="這一題沒有隊伍答對。"; }
+  G.msg+=`　答案：${G.q.t.w}${G.q.t.zh?"（"+G.q.t.zh+"）":""}`;
+  G.phase="result"; if(!unfinished().length) return finish(); sync();
+}
+function finish(){
+  G.over=true; G.phase="over";
+  G.rank=G.teams.map((t,i)=>({i,...t})).sort((a,b)=>(b.done-a.done)||((a.finishAt||99)-(b.finishAt||99))||(b.level-a.level)||(b.prog-a.prog)||(b.right-a.right));
+  SFX.play("win",400); sync();
+}
+function sync(){ save(); render(); }
+
+// ---------- render ----------
+function show(id){ ["setup","game","pad"].forEach(s=>$(s).hidden=s!==id); $("gameTools").hidden=id!=="game"; if(id==="game") $("game").style.display="flex"; }
+function render(){
+  if(!G) return;
+  const qc=$("qcard"); qc.innerHTML="";
+  const top=document.createElement("div"); top.className="qtop";
+  const who=document.createElement("span"); who.className="who";
+  if(G.mode==="turn"){ who.textContent=`輪到：${G.turn+1}. ${G.teams[G.turn].nm}`; who.style.setProperty("--tc",TEAMC[G.turn]); } else who.textContent="📱 全部隊伍同時作答";
+  top.appendChild(who); qc.appendChild(top);
+  const body=document.createElement("div"); qc.appendChild(body);
+  if(G.q) renderQ(G.q,body,(ok,p)=>{ if(G.mode==="turn") turnAnswer(ok,p); else { G.msg=ok?"✔ 大螢幕作答正確（請點選平板答對的隊伍再結算）":"✘ 答錯了"; renderStatus(); } },
+    {locked:G.phase!=="ask", reveal:G.phase==="result"||G.phase==="over"});
+  const st=document.createElement("div"); st.className="status"; st.id="status"; st.textContent=G.msg; qc.appendChild(st);
+  $("codebox").innerHTML = G.mode==="tablet" ? `📱 題目代碼<b>${G.q?G.q.code:"----"}</b>學生平板輸入` : `📱 題目代碼<b>${G.q?G.q.code:"----"}</b>輪流模式也可用平板看題`;
+  $("roundInfo").textContent=`第 ${G.round} 題・${unfinished().length} 隊還在闖關`;
+  $("modeBtn").textContent=G.mode==="turn"?"🔀 現在：輪流（點我改平板）":"🔀 現在：平板（點我改輪流）";
+  $("nextBtn").textContent = G.phase==="ask" ? (G.mode==="turn"?"跳過這題 ▶":"跳過這題 ▶") : "下一題 ▶";
+  // tablet marks
+  $("marks").hidden=!(G.mode==="tablet"&&G.phase==="ask");
+  const ch=$("chips"); ch.innerHTML="";
+  G.teams.forEach((t,i)=>{const b=document.createElement("button");b.className="chip";b.id="chip"+i;b.style.setProperty("--tc",TEAMC[i]);b.textContent=i+1;b.title=t.nm;b.disabled=t.done;
+    b.setAttribute("aria-pressed",G.marks.includes(i)); b.onclick=()=>{ SFX.play("click"); G.marks=G.marks.includes(i)?G.marks.filter(x=>x!==i):[...G.marks,i]; sync(); }; ch.appendChild(b);});
+  // level override (tablet mode)
+  $("lvPick").hidden=G.mode!=="tablet";
+  const sel=$("lvSel"); if(!sel.options.length){ const o=document.createElement("option");o.value=-1;o.textContent="自動（最慢的隊伍）";sel.appendChild(o); LEVELS.forEach((l,k)=>{const x=document.createElement("option");x.value=k;x.textContent=`第 ${k+1} 關`;sel.appendChild(x);}); sel.onchange=()=>{G.lvOverride=Number(sel.value);save();}; }
+  sel.value=G.lvOverride;
+  // race board
+  const rc=$("race"); rc.innerHTML="";
+  const h=document.createElement("div"); h.className="rhead"; h.innerHTML=`<span></span>${LEVELS.map((l,k)=>`<span class="${l.boss?"boss":""}">${k+1}<br>${esc(l.t.split("・")[0])}</span>`).join("")}<span>答對</span>`; rc.appendChild(h);
+  G.teams.forEach((t,i)=>{
+    const ln=document.createElement("div"); ln.className="lane"; ln.id="lane"+i; ln.style.setProperty("--tc",TEAMC[i]);
+    if(G.mode==="turn"&&i===G.turn&&!G.over) ln.classList.add("now"); if(t.done) ln.classList.add("done"); if(G.just===i) ln.classList.add("just");
+    const nm=document.createElement("div"); nm.className="lname"; nm.innerHTML=`<span class="dot">${i+1}</span>`; const sp=document.createElement("span"); sp.textContent=t.nm; nm.appendChild(sp); ln.appendChild(nm);
+    for(let k=0;k<10;k++){ const g=document.createElement("div"); g.className="gate";
+      if(k<t.level) { g.classList.add("clear"); g.innerHTML='<span class="star">★</span>'; }
+      else if(k===t.level&&!t.done){ g.classList.add("here"); g.innerHTML=Array.from({length:G.need},(_,p)=>`<span class="pip ${p<t.prog?"on":""}"></span>`).join("")+'<span class="star">🚩</span>'; }
+      ln.appendChild(g); }
+    const sc=document.createElement("div"); sc.className="lscore"; sc.textContent=t.done?`🏆${t.finishAt}`:t.right; ln.appendChild(sc);
+    rc.appendChild(ln);
+  });
+  document.querySelectorAll(".overlay.end").forEach(o=>o.remove());
+  if(G.over){
+    const ov=document.createElement("div"); ov.className="overlay end";
+    ov.innerHTML=`<div class="box"><h2>🏆 闖關結束</h2><div class="rank">${G.rank.map((r,k)=>`<div style="color:${TEAMC[r.i]}">${k<3?["🥇","🥈","🥉"][k]:(k+1)+"."} ${esc(r.nm)} <span class="note">${r.done?"抵達終點":`第 ${r.level+1} 關`}・答對 ${r.right} 題</span></div>`).join("")}</div><div class="tools"><button class="btn gold" id="againBtn">再玩一場</button><button class="btn" id="closeEnd">看看戰況</button></div></div>`;
+    document.body.appendChild(ov); $("againBtn").onclick=()=>{ov.remove();showSetup();}; $("closeEnd").onclick=()=>ov.remove();
+  }
+}
+function renderStatus(){ const s=$("status"); if(s) s.textContent=G.msg; }
+
+// ---------- setup + controls ----------
+function segBind(id,fn){const box=$(id);box.querySelectorAll("button").forEach(b=>b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));SFX.play("click");fn(Number(b.dataset.v));});}
+function showSetup(){
+  show("setup");
+  const nm=$("names"); if(!nm.children.length) for(let i=0;i<15;i++){const inp=document.createElement("input");inp.id="nm"+i;inp.maxLength=12;inp.value=`第 ${i+1} 隊`;nm.appendChild(inp);}
+  for(let i=0;i<15;i++) $("nm"+i).hidden=i>=setupN;
+  const sv=store.get("wqt-game"); $("resumeBtn").hidden=!(sv&&!sv.over);
+}
+{const ns=$("nSeg");for(let k=2;k<=15;k++){const b=document.createElement("button");b.dataset.v=k;b.textContent=k+" 隊";b.setAttribute("aria-pressed",k===4);ns.appendChild(b);}}
+segBind("nSeg",v=>{setupN=v;for(let i=0;i<15;i++)$("nm"+i).hidden=i>=v;});
+segBind("needSeg",v=>{setupNeed=v;});
+segBind("modeSeg",v=>{setupMode=v;});
+$("startBtn").onclick=()=>{SFX.play("click");newGame();};
+$("resumeBtn").onclick=()=>{G=store.get("wqt-game"); if(G){ show("game"); render(); }};
+$("nextBtn").onclick=()=>{SFX.play("click");nextQ();};
+$("settleBtn").onclick=settle;
+$("modeBtn").onclick=()=>{ if(!G||G.over) return; G.mode=G.mode==="turn"?"tablet":"turn"; G.phase="result"; SFX.play("click"); nextQ(); };
+$("sfxBtn").onclick=e=>{const on=SFX.toggle();e.target.textContent=on?"🔔 音效：開":"🔕 音效：關";};
+if(!SFX.on) $("sfxBtn").textContent="🔕 音效：關";
+$("setupBtn").onclick=showSetup;
+$("endBtn").onclick=()=>{ if(G&&!G.over) finish(); };
+$("qrBtn").onclick=()=>{
+  const url=ARTIFACT_URL+"#pad";
+  const ov=document.createElement("div"); ov.className="overlay";
+  ov.innerHTML=`<div class="box" style="max-width:420px;text-align:center"><h2>📱 學生平板掃描</h2><div class="qrbox" id="qrbox">QR</div><code style="font-size:.75rem;word-break:break-all"></code><p class="note">學生不用登入。掃描後選隊伍，輸入大螢幕上的「題目代碼」作答，再舉起平板給老師看。記得先在 Share 選單開啟公開連結。</p><button class="btn gold" id="qrClose">關閉</button></div>`;
+  document.body.appendChild(ov); ov.querySelector("code").textContent=url;
+  try{const q=qrcode(0,"M");q.addData(url);q.make();$("qrbox").innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});}catch(e){$("qrbox").textContent="無法產生 QR Code，請用下面的網址";}
+  $("qrClose").onclick=()=>ov.remove(); ov.onclick=e=>{if(e.target===ov)ov.remove();};
+};
+
+// ---------- tablet ----------
+let cpCode="", cpQ=null;
+function showPad(){
+  show("pad");
+  const sel=$("cpTeam"); if(!sel.options.length) for(let i=0;i<15;i++){const o=document.createElement("option");o.value=i;o.textContent=`第 ${i+1} 隊`;sel.appendChild(o);}
+  const s=store.get("wqt-team"); if(s!==null) sel.value=s; sel.onchange=()=>store.set("wqt-team",Number(sel.value));
+  const keys=$("cpKeys"); if(!keys.children.length) ["1","2","3","4","5","6","7","8","9","⌫","0","看題目"].forEach(k=>{const b=document.createElement("button");b.textContent=k;b.id="k"+(k==="⌫"?"del":k==="看題目"?"go":k);if(k==="看題目")b.className="go";
+    b.onclick=()=>{SFX.play("click"); if(k==="⌫")cpCode=cpCode.slice(0,-1); else if(k==="看題目") return cpOpen(); else if(cpCode.length<4) cpCode+=k; cpDraw();}; keys.appendChild(b);});
+  cpCode=""; cpDraw(); $("cpEntry").hidden=false; $("cpQ").hidden=true;
+}
+function cpDraw(){ $("cpView").textContent=(cpCode+"____").slice(0,4).split("").join(" "); }
+function cpOpen(){
+  const q=cpCode.length===4?codeQ(cpCode):null;
+  if(!q){ $("cpMsg").textContent="代碼不正確，請再看一次大螢幕上的 4 位數代碼。"; SFX.play("wrong"); return; }
+  cpQ=q; const t=Number($("cpTeam").value); $("cpTeamLbl").textContent=`第 ${t+1} 隊`; $("cpTeamLbl").style.color=TEAMC[t];
+  renderQ(q,$("cpCard"),(ok,picked)=>cpVerdict(ok,picked),{prefix:"cp"});
+  $("cpVerdict").hidden=true; $("cpEntry").hidden=true; $("cpQ").hidden=false; SFX.play("question"); setTimeout(()=>speak(q.t.w),400);
+}
+function cpVerdict(ok,picked){
+  const t=Number($("cpTeam").value), v=$("cpVerdict"); v.hidden=false; v.className="verdict "+(ok?"ok":"no");
+  v.textContent=`第 ${t+1} 隊 ${ok?"✔ 答對！":"✘ 答錯"}`;
+  const sm=document.createElement("small"); sm.textContent=`我們的答案：${picked}（舉起平板給老師看）`; v.appendChild(sm); SFX.play(ok?"right":"wrong");
+}
+$("cpNext").onclick=()=>{cpCode="";cpDraw();$("cpMsg").textContent="看大螢幕上的 4 位數「題目代碼」，輸入後按「看題目」。";$("cpEntry").hidden=false;$("cpQ").hidden=true;};
+$("studentBtn").onclick=showPad;
+
+
+// ---------- online (Firebase) ----------
+{ const _nq=nextQ; nextQ=function(...a){ const r=_nq.apply(this,a); OL.hostPublish&&OL.hostPublish(); return r; }; }
+$("qrBtn").onclick=()=>OL.qr&&OL.qr();
+{ const sb=$("studentBtn"); if(sb){ const row=sb.closest(".row"); (row||sb).hidden=true; } }
+OL.padGame({id:"wquest",teamName:i=>`第 ${i+1} 隊`,colors:TEAMC,getG:()=>G,showPad,
+  openCode(c){ cpCode=c; cpOpen(); },
+  scoreNote:"平板模式：答對的隊伍會自動被勾選，老師按結算即可。輪流模式：輪到的隊伍在平板作答，結果自動算。",
+  teamBoard:(D,T)=>G?G.teams.map((t,i)=>({i,n:t.nm,c:TEAMC[i],pts:t.level*10+t.prog,label:t.done?`🏆${t.finishAt}`:`第 ${t.level+1} 關`,sub:`答對 ${t.right} 題`,members:(T.teams[i]||{members:0}).members})).sort((a,b)=>b.pts-a.pts):[],
+  onResults(D,res,n){
+  if(G.phase!=="ask")return;
+  if(G.mode==="tablet"){const m=res.correct.filter(i=>!G.teams[i].done);const key=n+"|"+m.join(",");if(window.__olKey!==key){window.__olKey=key;G.marks=m;render();}}
+  else{const b=res.by[G.turn];if(b&&(b.ok||b.no)&&window.__olTurn!==n+"|"+G.turn){window.__olTurn=n+"|"+G.turn;turnAnswer(!!b.ok,"");OL.closeRound();}}
+  }});
+if(!OL.isStudent){ showSetup();
+  const st0=$("startBtn").onclick, rs0=$("resumeBtn").onclick;
+  $("startBtn").onclick=()=>{ st0(); if(G){ OL.setTeamCount(G.teams.length); OL.hostPublish(); } };
+  $("resumeBtn").onclick=()=>{ rs0(); if(G){ OL.setTeamCount(G.teams.length); OL.hostPublish(); } };
+}
+</script>
+
+</body></html>

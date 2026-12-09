@@ -1,0 +1,238 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>四甲 Magic Hat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Layout: a little magic-show stage for the big screen — red curtains frame a spotlit floor; the magician stands left of a draped table with a top hat;
+   his speech bubble (question) floats above, the answer card appears under it; a far shelf on the right holds "those". Word strip along the bottom.
+   Deliberately single-theme: theatre night — velvet red, deep purple, spotlight gold. */
+:root{
+  color-scheme: dark;
+  --night:#24163f; --night-2:#33205a; --velvet:#b3263a; --velvet-2:#7d1528; --gold:#ffcc4d; --gold-2:#d99a1e;
+  --card:#fffaf0; --ink:#2a1f3d; --muted:#6c6280; --cloth:#5b3aa8; --blue:#2f6fd6; --orange:#ff7a45;
+  --display:"Fredoka","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","Fredoka",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--night);color:var(--card);font-family:var(--body);overflow-x:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.app{min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:12px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.4rem,3vw,2rem);line-height:1;color:var(--gold)}
+.top h1 small{display:block;font-family:var(--body);font-size:.8rem;font-weight:500;color:#cfc3e8;margin-top:4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--gold);border-radius:16px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:5px 11px;font-weight:700;font-size:.88rem}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+.pill{border:2px solid var(--gold);background:transparent;border-radius:999px;padding:5px 12px;font-weight:700;font-size:.88rem}
+.pill[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+
+.scene{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden;
+  background:radial-gradient(ellipse 45% 70% at 50% 100%,rgba(255,220,120,.35),transparent 70%),linear-gradient(var(--night-2),var(--night) 70%)}
+.curtain{position:absolute;top:0;bottom:0;width:9%;background:repeating-linear-gradient(90deg,var(--velvet) 0 14px,var(--velvet-2) 14px 22px);z-index:1}
+.curtain.l{left:0;border-bottom-right-radius:60% 30%}.curtain.r{right:0;border-bottom-left-radius:60% 30%}
+.valance{position:absolute;left:0;right:0;top:0;height:34px;background:radial-gradient(circle at 30px 0,var(--velvet) 28px,transparent 29px) 0 0/60px 34px repeat-x;z-index:2}
+.stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff8,transparent),radial-gradient(2px 2px at 70% 18%,#fff6,transparent),radial-gradient(1.5px 1.5px at 40% 12%,#fff7,transparent),radial-gradient(2px 2px at 85% 40%,#fff5,transparent),radial-gradient(1.5px 1.5px at 55% 45%,#fff5,transparent)}
+.talk{position:relative;z-index:9;min-height:clamp(200px,27vh,250px);padding-block:44px 6px;padding-inline:max(11%,16px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.bubble{position:relative;background:var(--card);color:var(--ink);border-radius:24px;padding:10px 26px;font-family:var(--display);font-weight:700;
+  font-size:clamp(1.7rem,4vw,3rem);line-height:1.1;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3);transform:scale(.6);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;max-width:100%;cursor:pointer}
+.bubble.show{transform:scale(1);opacity:1}
+.bubble:not(.show){visibility:hidden}
+.bubble .zh{display:block;font-family:var(--body);font-size:clamp(.8rem,1.5vw,1rem);font-weight:700;color:var(--muted);margin-top:3px}
+.bubble .w{color:var(--blue);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px}
+.q::after{content:"";position:absolute;left:18%;bottom:-16px;border:13px solid transparent;border-top:16px solid var(--card);border-bottom:0}
+.ans{background:var(--gold);font-size:clamp(1.35rem,3.1vw,2.3rem)}
+.ans .zh{color:#6b4c00}
+.ans .two{display:flex;flex-wrap:wrap;gap:4px 26px;justify-content:center}
+
+.area{position:relative;flex:1;min-height:400px;--tw:clamp(220px,24vw,300px);--hw:clamp(120px,12.5vw,160px);--base:46px}
+.floor{position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(#5a3a2a,#3d2619);border-top:6px solid #7a5238}
+.mage{position:absolute;left:14%;bottom:var(--base);width:clamp(150px,15vw,210px);z-index:3}
+.mage svg{width:100%;height:auto;display:block}
+.mage .arm{transform-origin:150px 190px;transition:transform .4s}
+.mage.wave .arm{transform:rotate(-28deg)}
+.mage.point .arm{transform:rotate(-58deg)}
+.table{position:absolute;left:50%;bottom:var(--base);transform:translateX(-50%);width:var(--tw);z-index:4}
+.table svg{width:100%;height:auto;display:block}
+.hat{position:absolute;left:50%;bottom:calc(var(--base) + var(--tw)*.5);transform:translateX(-50%);width:var(--hw);border:0;background:none;padding:0;z-index:6}
+.hat svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 0 rgba(0,0,0,.3))}
+.hat.wiggle{animation:wig 1.8s ease-in-out infinite}
+.hat.shake{animation:shake .5s}
+@keyframes wig{0%,78%,100%{transform:translateX(-50%) rotate(0)}84%{transform:translateX(-50%) rotate(-6deg)}90%{transform:translateX(-50%) rotate(6deg)}96%{transform:translateX(-50%) rotate(-3deg)}}
+@keyframes shake{25%{transform:translateX(-52%) translateY(-10px) rotate(-8deg)}50%{transform:translateX(-48%) translateY(0) rotate(8deg)}75%{transform:translateX(-51%) translateY(-6px) rotate(-4deg)}}
+.food{position:absolute;z-index:7;left:50%;bottom:calc(var(--base) + var(--tw)*.5 + var(--hw)*.45);transform:translate(-50%,30px) scale(.1);opacity:0;display:flex;gap:.08em;
+  font-size:clamp(2.8rem,5.6vw,4.6rem);line-height:1;transition:all .6s cubic-bezier(.3,1.5,.5,1);pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.food span:nth-child(2){transform:translateY(-.25em)}
+.food.near{opacity:1;transform:translate(-50%,-40%) scale(1)}
+.food.far{opacity:1;left:86%;bottom:calc(100% - 58px);transform:translate(-50%,0) scale(.5)}
+.shelf{position:absolute;right:11%;top:64px;width:min(19%,200px);height:12px;background:#8a5a34;border-radius:3px;box-shadow:0 6px 0 #5e3b1f;z-index:3}
+.shelf-label{position:absolute;right:11%;top:86px;width:min(19%,200px);text-align:center;font-size:.8rem;color:#cfc3e8;z-index:3}
+.spark{position:absolute;z-index:8;pointer-events:none;font-size:1.6rem}
+.tap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-family:var(--display);font-weight:700;color:var(--gold);font-size:1.1rem;white-space:nowrap;z-index:5}
+.strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding-block:12px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:#1a0f30}
+.chip{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border-radius:12px;padding:4px 10px;font-family:var(--display);font-weight:700;font-size:1rem;border:3px solid transparent}
+.chip .e{font-size:1.4rem}
+.chip.seen{opacity:.45}
+.chip.now{border-color:var(--gold);opacity:1}
+.chip.extra{background:#fff0c9}
+.chip small{font-family:var(--body);font-size:.7rem;color:#7a6a40;font-weight:700}
+.lap{font-weight:700;font-size:.9rem;color:#cfc3e8}
+@media (max-width:700px){.curtain{width:5%}.area{--tw:46vw;--hw:26vw;min-height:360px}.mage{left:3%;width:30%}.table,.hat,.food{left:62%}.shelf,.shelf-label{right:4%;width:30%}.food.far{left:81%}.food{font-size:2.6rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app">
+  <div class="top">
+    <h1>Magic Hat 魔術帽<small>四甲 Unit 3 · What are these / those? · Do you like ___?</small></h1>
+    <div class="ctrl">
+      <div class="seg" id="modeSeg" role="group" aria-label="問句">
+        <button data-v="mix" aria-pressed="true">隨機</button><button data-v="tt">these / those</button><button data-v="like">Do you like…?</button>
+      </div>
+      <button class="pill" id="extraBtn" aria-pressed="true">＋補充單字</button>
+      <button class="pill" id="sfxBtn" aria-pressed="true">🔊 聲音</button>
+    </div>
+  </div>
+  <div class="scene" id="scene">
+    <div class="stars"></div>
+    <div class="curtain l"></div><div class="curtain r"></div><div class="valance"></div>
+    <div class="talk"><div class="bubble q" id="qB"></div><div class="bubble ans" id="aB"></div></div>
+    <div class="area" id="area">
+      <div class="floor"></div>
+      <div class="shelf"></div><div class="shelf-label">far away 遠遠的 → those</div>
+      <div class="mage" id="mage"></div>
+      <div class="table" id="table"></div>
+      <button class="hat wiggle" id="hat" aria-label="點魔術帽變出食物"></button>
+      <div class="food" id="food" aria-hidden="true"></div>
+      <div class="tap" id="tap">點魔術帽 👆</div>
+    </div>
+  </div>
+  <div class="strip" id="strip"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="online.js"></script>
+<script>
+const ITEMS=[
+ {w:"apples",e:"🍎",zh:"蘋果"},{w:"bananas",e:"🍌",zh:"香蕉"},{w:"oranges",e:"🍊",zh:"柳橙"},{w:"watermelons",e:"🍉",zh:"西瓜"},
+ {w:"hamburgers",e:"🍔",zh:"漢堡"},{w:"hot dogs",e:"🌭",zh:"熱狗"},{w:"sandwiches",e:"🥪",zh:"三明治"},
+ {w:"grapes",e:"🍇",zh:"葡萄",x:1},{w:"strawberries",e:"🍓",zh:"草莓",x:1},{w:"cookies",e:"🍪",zh:"餅乾",x:1}];
+const MAGE=`<svg viewBox="0 0 220 330" xmlns="http://www.w3.org/2000/svg">
+<path d="M110 120 L40 320 L180 320Z" fill="#3b1f6e"/><path d="M110 120 L58 320 L162 320Z" fill="#c2304a"/>
+<path d="M110 130 L80 320 L140 320Z" fill="#2a1650"/><circle cx="110" cy="175" r="5" fill="#ffcc4d"/><circle cx="110" cy="205" r="5" fill="#ffcc4d"/><circle cx="110" cy="235" r="5" fill="#ffcc4d"/>
+<path d="M88 122 L110 140 L132 122 L110 128Z" fill="#fff"/><path d="M98 132 L110 140 L122 132 L110 146Z" fill="#c2304a"/>
+<circle cx="110" cy="88" r="40" fill="#f6c9a0"/><circle cx="96" cy="84" r="5" fill="#2a1f3d"/><circle cx="124" cy="84" r="5" fill="#2a1f3d"/><circle cx="98" cy="82" r="1.6" fill="#fff"/><circle cx="126" cy="82" r="1.6" fill="#fff"/>
+<path d="M96 104 Q110 116 124 104" stroke="#2a1f3d" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="86" cy="98" r="6" fill="#f29b9b" opacity=".6"/><circle cx="134" cy="98" r="6" fill="#f29b9b" opacity=".6"/>
+<path d="M92 100 Q110 92 128 100 Q120 106 110 102 Q100 106 92 100Z" fill="#4a2c1a"/>
+<rect x="62" y="52" width="96" height="10" rx="5" fill="#1a1030"/><rect x="78" y="2" width="64" height="54" rx="6" fill="#1a1030"/><rect x="78" y="40" width="64" height="9" fill="#ffcc4d"/>
+<path d="M60 150 Q46 200 58 240" stroke="#3b1f6e" stroke-width="20" fill="none" stroke-linecap="round"/><circle cx="58" cy="244" r="11" fill="#fff"/>
+<g class="arm"><path d="M150 190 Q178 200 196 214" stroke="#3b1f6e" stroke-width="20" fill="none" stroke-linecap="round"/><circle cx="198" cy="216" r="11" fill="#fff"/>
+<g transform="rotate(-30 198 216)"><rect x="196" y="160" width="7" height="58" rx="3" fill="#1a1030"/><rect x="196" y="160" width="7" height="12" fill="#fff"/></g></g>
+<path d="M160 150 L150 190" stroke="#3b1f6e" stroke-width="20" stroke-linecap="round"/>
+</svg>`;
+const TABLE=`<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="8" width="260" height="22" rx="6" fill="#4a2f8a"/>
+<path d="M20 26 H280 L268 150 Q150 166 32 150Z" fill="#5b3aa8"/><path d="M20 26 H280 L276 60 Q150 74 24 60Z" fill="#6c48c0"/>
+<g fill="#ffcc4d"><path d="M80 100 l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2z"/><path d="M210 92 l4 8 9 1 -6 6 1 9 -8 -4 -8 4 1 -9 -6 -6 9 -1z"/><circle cx="150" cy="120" r="5"/><circle cx="120" cy="80" r="3"/><circle cx="185" cy="130" r="3"/></g>
+<rect x="60" y="150" width="14" height="18" fill="#2a1650"/><rect x="226" y="150" width="14" height="18" fill="#2a1650"/></svg>`;
+const HAT=`<svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg"><ellipse cx="90" cy="134" rx="86" ry="14" fill="#140b26"/><ellipse cx="90" cy="130" rx="86" ry="14" fill="#2a1a4a"/>
+<path d="M36 128 L42 22 Q90 8 138 22 L144 128 Q90 140 36 128Z" fill="#1d1236"/><path d="M40 98 Q90 110 140 98 L142 120 Q90 132 38 120Z" fill="#c2304a"/>
+<ellipse cx="90" cy="22" rx="48" ry="12" fill="#2f1e55"/><ellipse cx="90" cy="22" rx="40" ry="8" fill="#0d0719"/>
+<path d="M60 40 Q62 70 58 90" stroke="#3a2866" stroke-width="6" fill="none" stroke-linecap="round"/>
+<text x="90" y="78" font-size="40" font-family="Fredoka,sans-serif" font-weight="700" fill="#ffcc4d" text-anchor="middle">?</text></svg>`;
+const $=id=>document.getElementById(id);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fy=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let mode=ls.get("mh-mode","mix"),useExtra=ls.get("mh-extra",true),sound=ls.get("mh-sound",true);
+let queue=ls.get("mh-queue",[]),seen=new Set(ls.get("mh-seen",[])),lap=ls.get("mh-lap",1);
+let cur=null,kind="these",phase="idle",other=null;
+
+let ctx=null;
+function tone(f,t0,d,type,vol,f2){if(!sound)return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();
+  const t=ctx.currentTime+t0,o=ctx.createOscillator(),g=ctx.createGain();o.type=type||"triangle";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.14,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
+const sfx={magic:()=>{[1047,1319,1568,2093,1568,2093,2637].forEach((f,i)=>tone(f,i*.06,.18,"sine",.09));},pop:()=>tone(260,0,.3,"sine",.2,1100),ding:()=>{tone(880,0,.15);tone(1320,.12,.3);},back:()=>tone(900,0,.25,"sine",.12,220)};
+function speak(t){if(!sound)return;try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.82;s.speak(u);}catch(e){}}
+
+const pool=()=>ITEMS.filter(x=>useExtra||!x.x);
+// One cycle = (number of question types) rounds. Every round shows every food once; across the cycle every food gets every question type once,
+// and inside each round the question types are split as evenly as possible.
+function kindsFor(){return mode==="like"?["like"]:mode==="tt"?["these","those"]:["these","those","like"];}
+function plan(){
+  const P=pool().map(x=>x.w),K=kindsFor(),off={},sh=Math.floor(Math.random()*K.length),out=[];
+  fy(P).forEach((w,i)=>off[w]=i%K.length);
+  for(let r=0;r<K.length;r++){let rr=fy(P);const last=out.length?out[out.length-1].w:(cur&&cur.w);if(rr[0]===last&&rr.length>1)rr.push(rr.shift());rr.forEach(w=>out.push({w,k:K[(off[w]+r+sh)%K.length]}));}
+  return out;
+}
+function draw(){
+  const ok=new Set(pool().map(x=>x.w)),K=kindsFor();
+  if(!queue.length||queue.some(d=>!ok.has(d.w)||!K.includes(d.k)))queue=plan();
+  if(seen.size>=ok.size){seen.clear();lap++;}
+  const d=queue.shift();ls.set("mh-queue",queue);ls.set("mh-lap",lap);return d;
+}
+function strip(){
+  const P=pool();
+  $("strip").innerHTML=P.map(x=>`<span class="chip ${x.x?"extra":""} ${seen.has(x.w)?"seen":""} ${cur&&cur.w===x.w&&phase!=="idle"?"now":""}"><span class="e">${x.e}</span>${x.w}${x.x?"<small>補充</small>":""}</span>`).join("")
+    +`<span class="lap">Round ${lap}・還有 ${P.filter(x=>!seen.has(x.w)).length} 個</span>`;
+}
+function sparkles(){
+  const sc=$("area"),hb=$("hat").getBoundingClientRect(),sb=sc.getBoundingClientRect();
+  for(let i=0;i<10;i++){const s=document.createElement("div");s.className="spark";s.textContent=["✨","⭐","💫"][i%3];
+    const x=hb.left-sb.left+hb.width/2,y=hb.top-sb.top+10;s.style.left=x+"px";s.style.top=y+"px";sc.appendChild(s);
+    const a=Math.random()*Math.PI-Math.PI,d=80+Math.random()*120;
+    s.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:`translate(${Math.cos(a)*d-20}px,${Math.sin(a)*d}px) scale(1.2)`,opacity:0}],{duration:900,easing:"ease-out"}).onfinish=()=>s.remove();}
+}
+function reset(){
+  phase="idle";$("food").className="food";$("mage").className="mage";
+  $("qB").classList.remove("show");$("aB").classList.remove("show");$("hat").classList.add("wiggle");$("tap").textContent="點魔術帽 👆";strip();
+}
+function openHat(){
+  const d=draw();cur=ITEMS.find(x=>x.w===d.w);kind=d.k;phase="q";seen.add(cur.w);ls.set("mh-seen",[...seen]);
+  other=fy(pool().filter(x=>x.w!==cur.w))[0];
+  const h=$("hat");h.classList.remove("wiggle","shake");void h.offsetWidth;h.classList.add("shake");$("mage").className="mage wave";sfx.magic();sparkles();
+  setTimeout(()=>{
+    const f=$("food");f.innerHTML=`<span>${cur.e}</span><span>${cur.e}</span><span>${cur.e}</span>`;f.className="food";void f.offsetWidth;
+    f.className="food "+(kind==="those"?"far":"near");$("mage").className="mage "+(kind==="those"?"point":"wave");
+    let q,zh;
+    if(kind==="these"){q="What are these?";zh="這些是什麼？（近的東西）";}
+    else if(kind==="those"){q="What are those?";zh="那些是什麼？（遠的東西）";}
+    else{q=`Do you like <span class="w">${cur.w}</span>?`;zh=`你喜歡${cur.zh}嗎？`;}
+    $("qB").innerHTML=`${q}<span class="zh">${zh}</span>`;$("qB").classList.add("show");
+    $("tap").textContent="再點一下看答案 👆";sfx.pop();setTimeout(()=>speak(q.replace(/<[^>]+>/g,"")),300);strip();
+  },450);
+}
+function showAns(){
+  phase="a";let html,say;
+  if(kind!=="like"){html=`They are <span class="w">${cur.w}</span>.<span class="zh">它們是${cur.zh}。</span>`;say=`They are ${cur.w}.`;}
+  else{html=`<div class="two"><span>👍 Yes, I do.</span><span>👎 No, I do not. I like <span class="w">${other.w}</span>.</span></div><span class="zh">是的，我喜歡。／不，我不喜歡。我喜歡${other.zh}。</span>`;say=`Yes, I do. No, I do not. I like ${other.w}.`;}
+  $("aB").innerHTML=html;$("aB").classList.add("show");$("tap").textContent="再點一下，換下一個 👆";sfx.ding();setTimeout(()=>speak(say),200);
+}
+function step(){if(phase==="idle")openHat();else if(phase==="q")showAns();else{sfx.back();reset();}}
+["hat","qB","aB","table"].forEach(id=>$(id).addEventListener("click",step));
+document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter"||e.key==="ArrowRight")&&e.target===document.body){e.preventDefault();step();}});
+$("mage").innerHTML=MAGE;$("table").innerHTML=TABLE;$("hat").innerHTML=HAT;
+function segSync(){$("modeSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===mode));$("extraBtn").setAttribute("aria-pressed",useExtra);$("sfxBtn").setAttribute("aria-pressed",sound);$("sfxBtn").textContent=sound?"🔊 聲音":"🔇 靜音";}
+$("modeSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.v;ls.set("mh-mode",mode);queue=[];seen.clear();lap=1;ls.set("mh-queue",[]);ls.set("mh-seen",[]);segSync();reset();});
+$("extraBtn").onclick=()=>{useExtra=!useExtra;ls.set("mh-extra",useExtra);queue=[];seen.clear();lap=1;["mh-queue","mh-seen"].forEach(k=>ls.set(k,[]));ls.set("mh-lap",1);segSync();reset();};
+$("sfxBtn").onclick=()=>{sound=!sound;ls.set("mh-sound",sound);segSync();};
+segSync();reset();
+
+// ---------- online (Firebase) ----------
+if(!OL.isStudent){
+  const _o=openHat; openHat=function(){ _o(); OL.publish({w:cur.w,k:kind,noFast:kind==="like"}); };
+  const _a=showAns; showAns=function(){ _a(); OL.closeRound(); };
+  OL.run({id:"magic",floatTools:true,keepBoards:true,scoreNote:"選對句子 +1；最快選對的人再 +1。「Do you like…?」題目只要回答就 +1。"});
+} else {
+  OL.run({student:{round(r,n,mine){
+    const it=ITEMS.find(x=>x.w===r.w)||ITEMS[0];
+    if(r.k==="like"){ OL.mcq(n,mine,r.open,{pic:it.e+it.e+it.e,q:`Do you like ${it.w}?`,zh:`你喜歡${it.zh}嗎？`,opts:["Yes, I do.","No, I do not."],ans:null,say:`Do you like ${it.w}?`}); return; }
+    const q=r.k==="those"?"What are those?":"What are these?";
+    const others=ITEMS.filter(x=>x.w!==it.w).sort(()=>Math.random()-.5).slice(0,3);
+    const opts=[it,...others].map(x=>`They are ${x.w}.`).sort(()=>Math.random()-.5);
+    OL.mcq(n,mine,r.open,{pic:it.e+it.e+it.e,q,zh:r.k==="those"?"那些是什麼？（遠的東西）":"這些是什麼？（近的東西）",opts,ans:`They are ${it.w}.`,say:q});
+  }}});
+}
+</script>
+
+</body></html>

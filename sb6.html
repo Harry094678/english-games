@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六甲 Sentence Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Layout: a classroom whiteboard — a cue card (picture + Chinese meaning) above a long answer rail, word magnets scattered in a tray below,
+   team score chips across the top. Single deliberate theme: whiteboard white on a sky-blue wall, yellow word magnets, navy marker ink. */
+:root{
+  color-scheme: light;
+  --wall:#cfe6f7; --wall-2:#b5d7ef; --board:#ffffff; --ink:#1d2a4a; --muted:#5a6683; --line:#d4dcea;
+  --magnet:#ffd84d; --magnet-2:#e3b51f; --accent:#e4572e; --good:#1e9a5a; --bad:#d23c3c; --slot:#eef3fb;
+  --display:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
+  --word:"Andika","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:var(--body)}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1}
+h1 small{display:block;font-family:var(--body);font-size:.85rem;font-weight:700;color:var(--muted);margin-top:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:2px solid var(--ink);background:var(--board);border-radius:999px;padding:7px 16px;font-weight:800;font-size:.95rem}
+.btn.small{padding:4px 12px;font-size:.85rem}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.go{background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.15rem;padding:10px 22px}
+.btn:disabled{opacity:.4;cursor:default}
+.panel{background:var(--board);border-radius:20px;padding:18px;box-shadow:0 5px 0 var(--wall-2)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:6px 12px;font-weight:800}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lab{font-weight:900}
+.note{font-size:.85rem;color:var(--muted);margin:0;line-height:1.6}
+.setup{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+.scores{display:flex;flex-wrap:wrap;gap:8px}
+.score{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid transparent;border-radius:14px;padding:4px 12px 4px 6px;font-weight:900}
+.score .dot{width:26px;height:26px;border-radius:50%;background:var(--tc);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:.95rem}
+.score b{font-family:var(--display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.score.now{border-color:var(--tc);box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 25%,transparent)}
+
+.cue{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.pic{font-size:clamp(3rem,7vw,4.6rem);line-height:1;width:1.4em;text-align:center}
+.cuetxt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.kind{font-family:var(--display);font-weight:800;color:var(--accent);font-size:1rem;letter-spacing:.04em}
+.zh{font-size:clamp(1.3rem,2.8vw,2rem);font-weight:900;line-height:1.3}
+.zh .hl{color:var(--accent)}
+.qline{font-family:var(--word);font-size:clamp(1rem,1.8vw,1.25rem);color:var(--muted)}
+.speak{width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:1.5rem}
+
+.rail{min-height:96px;border:3px dashed var(--line);border-radius:18px;background:var(--slot);padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;align-content:center;transition:border-color .2s,background .2s}
+.rail.empty::before{content:"把字卡拖到這裡排成句子";color:var(--muted);font-weight:700;width:100%;text-align:center}
+.rail.over{border-color:var(--accent);background:#fff4ec}
+.rail.right{border-style:solid;border-color:var(--good);background:#e5f6ec}
+.rail.wrong{border-style:solid;border-color:var(--bad);background:#fdeaea;animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.punct{font-family:var(--word);font-weight:700;font-size:clamp(1.6rem,3.2vw,2.4rem);color:var(--ink)}
+.tray{min-height:96px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.tile{touch-action:none;user-select:none;-webkit-user-select:none;background:var(--magnet);border:0;border-radius:12px;padding:8px 16px;font-family:var(--word);font-weight:700;font-size:clamp(1.3rem,2.8vw,2.1rem);line-height:1.2;box-shadow:0 4px 0 var(--magnet-2);cursor:grab;color:var(--ink)}
+.tile:active{cursor:grabbing}
+.rail .tile{background:#fff;box-shadow:0 4px 0 var(--line);border:2px solid var(--ink)}
+.tile.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.95;transform:rotate(-3deg) scale(1.06);box-shadow:0 12px 20px rgba(0,0,0,.25)}
+.tile.placeholder{opacity:.25}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.status{font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,2.2vw,1.5rem);text-align:center;min-height:1.6em}
+.status.good{color:var(--good)} .status.bad{color:var(--bad)}
+.answer{font-family:var(--word);font-weight:700;font-size:clamp(1.2rem,2.4vw,1.7rem);text-align:center;color:var(--good)}
+.progress{font-weight:800;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgba(20,30,60,.55);display:grid;place-items:center;z-index:60;padding:16px}
+.overlay .box{background:#fff;border-radius:20px;padding:22px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px}
+.overlay h2{margin:0;font-family:var(--display);font-size:2rem}
+.rank div{font-family:var(--display);font-weight:800;font-size:1.35rem}
+@media (max-width:600px){.cue{grid-template-columns:auto minmax(0,1fr)}.speak{grid-column:1/-1;justify-self:center}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Sentence Builder 句子重組<small>六甲 Unit 3 What Do You Do in Your Free Time? · Unit 4 What Time Do You Get Up?</small></h1>
+    <div class="tools" id="gameTools" hidden>
+      <span class="progress" id="progress"></span>
+      <button class="btn small" id="sfxBtn">🔊 聲音</button>
+      <button class="btn small" id="setupBtn">⚙ 重新設定</button>
+    </div>
+  </div>
+
+  <section class="panel setup" id="setup">
+    <div><span class="lab">範圍</span><br><div class="seg" id="unitSeg"><button data-v="3">Unit 3 休閒活動</button><button data-v="4">Unit 4 生活作息</button><button data-v="34" aria-pressed="true">Unit 3 + 4</button></div></div>
+    <div><span class="lab">難度</span><br><div class="seg" id="lvSeg"><button data-v="1" aria-pressed="true">⭐ 片語字卡（動詞片語一張卡）</button><button data-v="2">⭐⭐ 一字一卡</button><button data-v="3">⭐⭐⭐ 一字一卡＋干擾卡</button></div>
+      <p class="note">⭐⭐⭐ 會多放一張錯的字卡，例如 watch / watches、do / does，要選對人稱和動詞變化。</p></div>
+    <div><span class="lab">隊伍</span><br><div class="seg" id="teamSeg"></div><p class="note">選「1」就是個人練習，不計隊伍分數。</p></div>
+    <div><span class="lab">題數</span><br><div class="seg" id="numSeg"><button data-v="10">10</button><button data-v="16" aria-pressed="true">16</button><button data-v="24">24</button><button data-v="32">32</button></div></div>
+    <div class="tools"><button class="btn go" id="startBtn">開始 ▶</button></div>
+    <p class="note">題目有問句也有答句，人稱會在 I / you / he / she / 人名之間變化。拖曳字卡到上面的長框排好句子；也可以直接點字卡，它會自動排到最後，點長框裡的字卡就退回去。按「Check」檢查，答對的隊伍得 1 分，然後換下一隊。</p>
+  </section>
+
+  <section id="game" hidden style="display:flex;flex-direction:column;gap:12px">
+    <div class="scores" id="scores"></div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+      <div class="cue">
+        <div class="pic" id="pic" aria-hidden="true"></div>
+        <div class="cuetxt"><span class="kind" id="kind"></span><div class="zh" id="zh"></div><div class="qline" id="qline"></div></div>
+        <button class="speak" id="speakBtn" aria-label="唸出這一題">🔊</button>
+      </div>
+      <div class="rail empty" id="rail"></div>
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="answer" id="answer" hidden></div>
+      <div class="bar">
+        <button class="btn" id="clearBtn">↺ 全部退回</button>
+        <button class="btn go" id="checkBtn">✔ Check</button>
+        <button class="btn primary" id="nextBtn" hidden>下一題 ▶</button>
+      </div>
+    </div>
+    <div class="panel tray" id="tray"></div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="online.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const TEAMC=["#e8641b","#2a7bd4","#8a3fc4","#1e9a5a","#d6342b","#0e8a9a","#c2185b","#a07a00","#3949ab","#6d8f1a","#ad4f00","#00796b","#9c27b0","#546e7a","#b8860b"];
+
+// ---------- content ----------
+// verb phrases: base, 3rd person, Chinese, emoji. Possessive "my" is filled per person.
+const ACT=[
+ {b:"go jogging",s:"goes jogging",zh:"去慢跑",e:"🏃"},{b:"listen to music",s:"listens to music",zh:"聽音樂",e:"🎧"},
+ {b:"play baseball",s:"plays baseball",zh:"打棒球",e:"⚾"},{b:"play basketball",s:"plays basketball",zh:"打籃球",e:"🏀"},
+ {b:"ride a bike",s:"rides a bike",zh:"騎腳踏車",e:"🚲"},{b:"study English",s:"studies English",zh:"讀英文",e:"📘"},
+ {b:"surf the Internet",s:"surfs the Internet",zh:"上網",e:"💻"},{b:"watch TV",s:"watches TV",zh:"看電視",e:"📺"}];
+const ROU=[
+ {b:"get up",s:"gets up",zh:"起床",e:"⏰",t:["six","six thirty","seven"]},
+ {b:"go to school",s:"goes to school",zh:"去上學",e:"🏫",t:["seven","seven thirty"]},
+ {b:"have lunch",s:"has lunch",zh:"吃午餐",e:"🍱",t:["twelve","twelve thirty"]},
+ {b:"go home",s:"goes home",zh:"回家",e:"🏠",t:["four","four thirty"]},
+ {b:"do POSS homework",s:"does POSS homework",zh:"寫功課",e:"📝",t:["five","six","seven"]},
+ {b:"take a shower",s:"takes a shower",zh:"洗澡",e:"🚿",t:["eight","eight thirty"]},
+ {b:"go to bed",s:"goes to bed",zh:"上床睡覺",e:"🛏️",t:["nine","nine thirty","ten"]}];
+const NUMZH={one:"一",two:"二",three:"三",four:"四",five:"五",six:"六",seven:"七",eight:"八",nine:"九",ten:"十",eleven:"十一",twelve:"十二"};
+const timeZh=t=>{const [h,m]=t.split(" ");return NUMZH[h]+"點"+(m==="thirty"?"半":"");};
+// people for 3rd-person items
+const PEOPLE=[{s:"he",p:"his",zh:"他"},{s:"she",p:"her",zh:"她"},{s:"Ben",p:"his",zh:"Ben",sub:"he"},{s:"Amy",p:"her",zh:"Amy",sub:"she"},{s:"Tom",p:"his",zh:"Tom",sub:"he"},{s:"Lisa",p:"her",zh:"Lisa",sub:"she"}];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+// Each item: {kind, zh (html), q (shown question, for answers), chunks:[...], punct, say, decoy}
+function item(type){
+  if(type==="u3q1"){const a=pick(ACT);return {unit:3,kind:"Unit 3 · 問句",e:"🤔",zh:"你空閒時間做什麼？",chunks:["What","do","you","do","in your free time"],punct:"?",decoy:["does","my"]};}
+  if(type==="u3a1"){const a=pick(ACT);return {unit:3,kind:"Unit 3 · 答句",e:a.e,zh:`我空閒時間會<span class="hl">${a.zh}</span>。`,q:"What do you do in your free time?",chunks:["I",a.b,"in my free time"],punct:".",decoy:[a.s.split(" ")[0]]};}
+  if(type==="u3q2"){const p=pick(PEOPLE);return {unit:3,kind:"Unit 3 · 問句",e:"🤔",zh:`${p.zh}空閒時間做什麼？`,chunks:["What","does",p.s,"do",`in ${p.p} free time`],punct:"?",decoy:["is","doing"]};}
+  if(type==="u3a2"){const a=pick(ACT),p=pick(PEOPLE);return {unit:3,kind:"Unit 3 · 答句",e:a.e,zh:`${p.zh}空閒時間會<span class="hl">${a.zh}</span>。`,q:`What does ${p.s} do in ${p.p} free time?`,chunks:[p.s,a.s,`in ${p.p} free time`],punct:".",decoy:[a.b.split(" ")[0]]};}
+  if(type==="u4q1"){const r=pick(ROU);return {unit:4,kind:"Unit 4 · 問句",e:r.e,zh:`你幾點<span class="hl">${r.zh}</span>？`,chunks:["What time","do","you",r.b.replace("POSS","your")],punct:"?",decoy:["does"]};}
+  if(type==="u4a1"){const r=pick(ROU),t=pick(r.t);return {unit:4,kind:"Unit 4 · 答句",e:r.e,zh:`我<span class="hl">${timeZh(t)}</span>${r.zh}。`,q:`What time do you ${r.b.replace("POSS","your")}?`,chunks:["I",r.b.replace("POSS","my"),"at",t],punct:".",decoy:[r.s.split(" ")[0]]};}
+  if(type==="u4q2"){const r=pick(ROU),p=pick(PEOPLE);return {unit:4,kind:"Unit 4 · 問句",e:r.e,zh:`${p.zh}幾點<span class="hl">${r.zh}</span>？`,chunks:["What time","does",p.s,r.b.replace("POSS",p.p)],punct:"?",decoy:["do","is"]};}
+  /* u4a2 */ {const r=pick(ROU),t=pick(r.t),p=pick(PEOPLE);return {unit:4,kind:"Unit 4 · 答句",e:r.e,zh:`${p.zh}<span class="hl">${timeZh(t)}</span>${r.zh}。`,q:`What time does ${p.s} ${r.b.replace("POSS",p.p)}?`,chunks:[p.s,r.s.replace("POSS",p.p),"at",t],punct:".",decoy:[r.b.split(" ")[0]]};}
+}
+const TYPES={3:["u3q1","u3a1","u3q2","u3a2"],4:["u4q1","u4a1","u4q2","u4a2"]};
+// turn an item into tiles for the chosen level; capitalise first word
+function build(it,lv){
+  const chunks=it.chunks.map((c,i)=>i===0?cap(c):c);
+  const target=chunks.join(" ")+it.punct;
+  let tiles=lv===1?[...chunks]:chunks.join(" ").split(" ");
+  if(lv===3){
+    // decoy must not already be a tile and must differ from the right form
+    const d=it.decoy.find(x=>!tiles.map(t=>t.toLowerCase()).includes(x.toLowerCase()));
+    if(d) tiles.push(d);
+  }
+  return {target,answerWords:chunks.join(" "),tiles:shuffle(tiles.map((t,i)=>({id:i,t})))};
+}
+
+// ---------- sound ----------
+let ctx=null,sound=store.get("sb-sound",true);
+function tone(f,t0,d,type,vol){if(!sound)return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();const t=ctx.currentTime+t0,o=ctx.createOscillator(),g=ctx.createGain();o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.14,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
+const SFX={pick:()=>tone(660,0,.06,"triangle",.08),drop:()=>tone(440,0,.08,"triangle",.1),right:()=>{tone(784,0,.12);tone(1047,.1,.25);tone(1319,.22,.3);},wrong:()=>{tone(220,0,.2,"sawtooth",.1);tone(165,.18,.3,"sawtooth",.1);},win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.28))};
+function speak(t){if(!sound)return;try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;s.speak(u);}catch(e){}}
+
+// ---------- state ----------
+let cfg={unit:"34",lv:1,teams:2,num:16};
+let G=null; // {qs, i, scores, turn, cur, tries, done}
+function makeQueue(){
+  const types=cfg.unit==="3"?TYPES[3]:cfg.unit==="4"?TYPES[4]:[...TYPES[3],...TYPES[4]];
+  const out=[];let bag=[];
+  while(out.length<cfg.num){if(!bag.length)bag=shuffle(types);out.push(bag.shift());}
+  return out;
+}
+function start(){
+  G={qs:makeQueue(),i:-1,scores:Array(cfg.teams).fill(0),turn:-1,cur:null,tries:0,done:false};
+  $("setup").hidden=true;$("game").hidden=false;$("gameTools").hidden=false;next();
+}
+let lastSay="";
+function next(){
+  G.i++; if(G.i>=G.qs.length) return finish();
+  if(cfg.teams>1) G.turn=(G.turn+1)%cfg.teams;
+  let it,b,tries=0;
+  do{G.code=(typeof olForce!=="undefined"&&olForce)?olForce:1000+Math.floor(Math.random()*9000);olSeed(G.code,()=>{it=item(G.qs[G.i]);b=build(it,cfg.lv);});tries++;}while(b.target===lastSay&&tries<10&&!(typeof olForce!=="undefined"&&olForce));
+  lastSay=b.target;
+  G.cur={it,...b,rail:[],bank:b.tiles.map(x=>x.id)};G.tries=0;G.done=false;
+  render(); $("status").textContent="";$("status").className="status";$("answer").hidden=true;
+  $("checkBtn").hidden=false;$("nextBtn").hidden=true;$("clearBtn").disabled=false;
+}
+function tileById(id){return G.cur.tiles.find(x=>x.id===id);}
+function render(){
+  const c=G.cur;
+  $("pic").textContent=c.it.e; $("kind").textContent=c.it.kind; $("zh").innerHTML=c.it.zh;
+  $("qline").textContent=c.it.q?"A: "+c.it.q:"";
+  $("speakBtn").hidden=!c.it.q&&!G.done;
+  $("progress").textContent=`第 ${G.i+1} / ${G.qs.length} 題`;
+  const rail=$("rail"),tray=$("tray");rail.innerHTML="";tray.innerHTML="";
+  c.rail.forEach(id=>rail.appendChild(tileEl(id,"rail")));
+  rail.classList.toggle("empty",!c.rail.length);
+  if(c.rail.length||G.done){const p=document.createElement("span");p.className="punct";p.textContent=c.it.punct;rail.appendChild(p);}
+  c.bank.forEach(id=>tray.appendChild(tileEl(id,"bank")));
+  $("tray").hidden=G.done&&!c.bank.length;
+  renderScores();
+}
+function renderScores(){
+  const sc=$("scores");sc.innerHTML="";if(cfg.teams<2){sc.hidden=true;return;}sc.hidden=false;
+  G.scores.forEach((s,i)=>{const d=document.createElement("div");d.className="score"+(i===G.turn&&!G.over?" now":"");d.style.setProperty("--tc",TEAMC[i]);
+    d.innerHTML=`<span class="dot">${i+1}</span>第 ${i+1} 隊 <b>${s}</b>`;sc.appendChild(d);});
+}
+function tileEl(id,where){
+  const t=tileById(id),b=document.createElement("button");b.className="tile";b.textContent=t.t;b.dataset.id=id;b.dataset.where=where;
+  b.addEventListener("pointerdown",ev=>startDrag(ev,b));
+  return b;
+}
+function moveTile(id,to,index){
+  const c=G.cur;c.rail=c.rail.filter(x=>x!==id);c.bank=c.bank.filter(x=>x!==id);
+  const arr=to==="rail"?c.rail:c.bank; if(index==null||index>arr.length) arr.push(id); else arr.splice(index,0,id);
+  $("rail").classList.remove("right","wrong");render();
+}
+
+// ---------- drag (pointer events: mouse, touch, pen) ----------
+let drag=null;
+function startDrag(ev,el){
+  if(G.done) return; ev.preventDefault();
+  drag={el,id:Number(el.dataset.id),from:el.dataset.where,x0:ev.clientX,y0:ev.clientY,moved:false,ghost:null};
+  el.setPointerCapture(ev.pointerId);
+  el.addEventListener("pointermove",onMove);el.addEventListener("pointerup",onUp);el.addEventListener("pointercancel",onUp);
+}
+function onMove(ev){
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)<6)return;
+  if(!drag.moved){drag.moved=true;SFX.pick();const r=drag.el.getBoundingClientRect();drag.dx=ev.clientX-r.left;drag.dy=ev.clientY-r.top;
+    const g=drag.el.cloneNode(true);g.classList.add("ghost");g.style.width=r.width+"px";document.body.appendChild(g);drag.ghost=g;drag.el.classList.add("placeholder");}
+  drag.ghost.style.left=(ev.clientX-drag.dx)+"px";drag.ghost.style.top=(ev.clientY-drag.dy)+"px";
+  const rr=$("rail").getBoundingClientRect();$("rail").classList.toggle("over",inside(ev,rr));
+}
+const inside=(ev,r)=>ev.clientX>=r.left-10&&ev.clientX<=r.right+10&&ev.clientY>=r.top-10&&ev.clientY<=r.bottom+10;
+function insertIndex(container,ev){
+  // nearest gap by reading order: tiles on earlier rows, or same row and left of the pointer, come before
+  const tiles=[...container.querySelectorAll(".tile")].filter(t=>Number(t.dataset.id)!==drag.id);
+  let idx=0;
+  for(const t of tiles){const r=t.getBoundingClientRect();const rowAbove=ev.clientY>r.bottom;const sameRow=ev.clientY>=r.top&&ev.clientY<=r.bottom;
+    if(rowAbove||(sameRow&&ev.clientX>r.left+r.width/2))idx++;}
+  return idx;
+}
+function onUp(ev){
+  if(!drag)return;const d=drag;drag=null;
+  d.el.removeEventListener("pointermove",onMove);d.el.removeEventListener("pointerup",onUp);d.el.removeEventListener("pointercancel",onUp);
+  $("rail").classList.remove("over");
+  if(!d.moved){ // tap: send to the other side
+    SFX.drop();moveTile(d.id,d.from==="rail"?"bank":"rail");return;}
+  d.ghost.remove();drag={id:d.id};
+  const rr=$("rail").getBoundingClientRect(),tr=$("tray").getBoundingClientRect();
+  if(inside(ev,rr)){const idx=insertIndex($("rail"),ev);drag=null;SFX.drop();moveTile(d.id,"rail",idx);}
+  else if(inside(ev,tr)){const idx=insertIndex($("tray"),ev);drag=null;SFX.drop();moveTile(d.id,"bank",idx);}
+  else {drag=null;render();}
+}
+
+// ---------- check ----------
+function check(){
+  const c=G.cur;if(G.done)return;
+  const built=c.rail.map(id=>tileById(id).t).join(" ");
+  if(!c.rail.length){$("status").textContent="先把字卡排進長框喔！";$("status").className="status bad";return;}
+  if(built===c.answerWords){
+    G.done=true;SFX.right();$("rail").classList.add("right");
+    const pts=G.tries===0?1:0;
+    if(cfg.teams>1&&pts)G.scores[G.turn]+=pts;
+    $("status").textContent=cfg.teams>1?(pts?`✔ Great! 第 ${G.turn+1} 隊 +1`:"✔ 答對了！（第二次才對，這題不加分）"):"✔ Great job!";$("status").className="status good";
+    finishQ();
+  }else{
+    G.tries++;SFX.wrong();const r=$("rail");r.classList.remove("wrong");void r.offsetWidth;r.classList.add("wrong");
+    if(G.tries>=2){G.done=true;$("status").textContent="✘ 再接再厲！看看正確答案：";$("status").className="status bad";finishQ(true);}
+    else{$("status").textContent=hint(built,c.answerWords);$("status").className="status bad";}
+  }
+}
+function hint(built,ans){
+  const b=built.split(" "),a=ans.split(" ");let k=0;while(k<b.length&&k<a.length&&b[k]===a[k])k++;
+  if(cfg.lv===3&&b.length===a.length+0&&b.some(w=>!a.includes(w)))return "✘ 有一張字卡不該用喔，注意人稱和動詞！再試一次";
+  if(b.length<a.length&&k===b.length)return `✘ 前面都對，還少了字卡！再試一次`;
+  return k?`✘ 前 ${k} 張是對的，後面再想想！再試一次`:"✘ 第一張就不對喔，再試一次";
+}
+function finishQ(showAns){
+  const c=G.cur;$("answer").textContent=c.target;$("answer").hidden=!showAns;
+  $("checkBtn").hidden=true;$("nextBtn").hidden=false;$("clearBtn").disabled=true;
+  $("nextBtn").textContent=G.i+1>=G.qs.length?"看結果 ▶":"下一題 ▶";
+  render();speak(c.target);lastSpoken=c.target;
+}
+function finish(){
+  G.over=true;SFX.win();renderScores();
+  const ov=document.createElement("div");ov.className="overlay";
+  let body;
+  if(cfg.teams>1){const rank=G.scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);
+    body=`<div class="rank">${rank.map((r,k)=>`<div style="color:${TEAMC[r.i]}">${k<3?["🥇","🥈","🥉"][k]:(k+1)+"."} 第 ${r.i+1} 隊 — ${r.s} 分</div>`).join("")}</div>`;}
+  else body=`<p style="font-size:1.2rem;font-weight:800;margin:0">${G.qs.length} 題都完成了！</p>`;
+  ov.innerHTML=`<div class="box"><h2>🎉 Well done!</h2>${body}<div class="tools"><button class="btn go" id="againBtn">再玩一次</button><button class="btn" id="toSetup">重新設定</button></div></div>`;
+  document.body.appendChild(ov);
+  $("againBtn").onclick=()=>{ov.remove();start();};$("toSetup").onclick=()=>{ov.remove();showSetup();};
+}
+let lastSpoken="";
+function showSetup(){$("setup").hidden=false;$("game").hidden=true;$("gameTools").hidden=true;}
+
+// ---------- setup ----------
+function segBind(id,fn){const box=$(id);box.querySelectorAll("button").forEach(b=>b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(b.dataset.v);});}
+{const ts=$("teamSeg");for(let k=1;k<=15;k++){const b=document.createElement("button");b.dataset.v=k;b.textContent=k;b.setAttribute("aria-pressed",k===2);ts.appendChild(b);}}
+segBind("unitSeg",v=>cfg.unit=v);segBind("lvSeg",v=>cfg.lv=Number(v));segBind("teamSeg",v=>cfg.teams=Number(v));segBind("numSeg",v=>cfg.num=Number(v));
+$("startBtn").onclick=()=>{tone(700,0,.05);start();};
+$("checkBtn").onclick=check;
+$("nextBtn").onclick=next;
+$("clearBtn").onclick=()=>{const c=G.cur;c.bank=[...c.bank,...c.rail];c.rail=[];render();};
+$("speakBtn").onclick=()=>{const c=G.cur;if(!c)return;if(G.done)speak(c.target);else speak(c.it.q||"");};
+$("setupBtn").onclick=showSetup;
+$("sfxBtn").onclick=()=>{sound=!sound;store.set("sb-sound",sound);$("sfxBtn").textContent=sound?"🔊 聲音":"🔇 靜音";};
+if(!sound)$("sfxBtn").textContent="🔇 靜音";
+
+// ---------- online (Firebase) ----------
+function olMul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function olSeed(seed,fn){const o=Math.random;Math.random=olMul(Math.imul(seed,2654435761)>>>0);try{return fn();}finally{Math.random=o;}}
+var olForce=0;
+if(!OL.isStudent){
+  { const ts=$("teamSeg"); if(ts) ts.parentElement.hidden=true; }
+  const _start=start; start=function(){ cfg.teams=1; _start(); };
+  $("startBtn").onclick=()=>{tone(700,0,.05);start();};
+  const _next=next; next=function(){ _next(); if(G&&!G.over&&G.cur){ $("nextBtn").hidden=false; $("nextBtn").textContent=G.i+1>=G.qs.length?"看結果 ▶":"下一題 ▶"; OL.publish({code:G.code,type:G.qs[G.i],lv:cfg.lv,i:G.i,total:G.qs.length}); } };
+  $("nextBtn").onclick=next;
+  OL.run({id:"sb6",floatTools:true,keepBoards:true,scoreNote:"第一次就排對 +1；每題最快排對的人再 +1。",
+    onReveal(){ if(G&&G.cur){ $("answer").textContent=G.cur.target; $("answer").hidden=false; } }});
+} else {
+  $("setup").hidden=true; $("gameTools").hidden=true;
+  let shown=0, sentN=0;
+  $("checkBtn").onclick=()=>{ const n=shown; check(); if(G.done&&sentN!==n){ sentN=n; const ok=$("status").classList.contains("good")&&G.tries===0; OL.answer(n,{ok}); OL.verdict(ok, ok?"":"（第一次就排對才算分）"); $("nextBtn").hidden=true; } };
+  OL.run({student:{round(r,n,mine){
+    if(shown!==n){ shown=n; OL.clearVerdict(); cfg.teams=1; cfg.lv=Number(r.lv)||1;
+      G={qs:[r.type],i:-1,scores:[0],turn:-1,cur:null,tries:0,done:false}; olForce=Number(r.code); next(); olForce=0;
+      $("game").hidden=false; $("nextBtn").hidden=true; $("progress").textContent=`第 ${Number(r.i)+1} / ${r.total} 題`; window.scrollTo(0,0); }
+    if(mine){ G.done=true; $("checkBtn").hidden=true; $("clearBtn").disabled=true; OL.verdict(!!mine.ok); sentN=n; }
+    else if(!r.open){ G.done=true; $("checkBtn").hidden=true; $("clearBtn").disabled=true; OL.verdict(null,"這題已經結束，等下一題"); }
+    $("nextBtn").hidden=true;
+  }}});
+}
+</script>
+</body>
+</html>
